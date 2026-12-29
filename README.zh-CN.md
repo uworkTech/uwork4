@@ -9,6 +9,9 @@
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![支持平台](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
 [![正式版](https://img.shields.io/badge/release-1.0.0-087961)](CHANGELOG.md)
+[![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
+
+**换助手，不换项目。** [从 Claude Code 切换到其他工具](#declaude)，不用重写工单里的需求、设计和验收标准。
 
 [官网](https://uwork.tech/) · [Agent 接入](https://uwork.tech/agent) · [下载](https://uwork.tech/#start)
 
@@ -32,6 +35,14 @@
 2. 选中 Atlas 后，点击**提需求**。填写标题「离线路线」和内容「离线查看收藏的路线」，点击**提交需求**。
 3. 把**阶段**改成**已排期**，在进展说明里填写「打开飞行模式后，仍能查看收藏的路线」，点击**保存进展**。展开工单即可**导出任务 JSON**。
 4. 交付后先保存为**待验收**。实际检查路线，写下结果，再保存为**已验收**。此时里程碑进度随之更新。
+
+## DeClaude
+
+这枚徽章表示你可以自由更换工具。使用 uwork4 不需要 Claude 账号，也可以继续使用 Claude。项目仍采用 [MIT 许可证](LICENSE)。
+
+1. 如果需求还在 Claude Code 对话里，把关键决定和验收标准整理到一张新工单中，去掉敏感信息。这里交接的是任务，不会自动迁移聊天记录。
+2. 把工单设为**已排期**并保存。如果要绑定助手，先选好新版本再**导出任务 JSON**。检查文件内容后，把它交给另一个编程助手，让它从同一版代码开始工作。
+3. 请新助手逐项提供验收证据。使用[手动回执](GUIDE.zh-CN.md#外部工具交接)时，沿用本次导出的 `ref`；如有 `agent.digest`，将其原样填入 `agentDigest`。核对结果后再验收。
 
 ## 项目里能管理什么
 

@@ -9,6 +9,9 @@ A local workbench for software projects. Turn a request into a versioned design,
 [![MIT license](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
 [![Release](https://img.shields.io/badge/release-1.0.0-087961)](CHANGELOG.md)
+[![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
+
+**Switch agents. Keep your project.** [Move on from Claude Code](#declaude) without rewriting your brief, design or acceptance criteria.
 
 [Website](https://uwork.tech/) · [Agent guide](https://uwork.tech/api/v1/agent?lang=en) · [Download](https://uwork.tech/#start)
 
@@ -32,6 +35,14 @@ The launcher uses a running local Docker engine with Compose, otherwise Bun. If 
 2. With Atlas selected, choose **New request**. Enter “Offline trails” and “Keep saved trails available offline”, then **Submit request**.
 3. Set **Stage** to **Scheduled**. Enter “A saved trail opens in airplane mode” in the progress field and choose **Save progress**. Expand the order to **Export task JSON**.
 4. After delivery, save as **Ready for acceptance**. Check the trail, record the result and save as **Accepted**. The milestone count updates.
+
+## DeClaude
+
+The badge means you can switch tools. You don't need a Claude account, and you're free to keep using Claude. The project remains [MIT-licensed](LICENSE).
+
+1. If your brief lives in a Claude Code chat, copy the decisions and acceptance checks into a new uwork4 order. Leave out secrets. This transfers the task, not the chat history.
+2. Set the order to **Scheduled** and save. If you pin an agent, select the replacement version before exporting. Use **Export task JSON**, review the contents, then give the file to another coding agent alongside the same code revision.
+3. Ask the agent to report evidence for each check. For a [manual receipt](GUIDE.md#manual-handoff), use the new export's `ref` and, if present, copy `agent.digest` to `agentDigest`. Verify the result before accepting it.
 
 ## What stays connected
 
