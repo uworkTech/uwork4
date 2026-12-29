@@ -1,10 +1,13 @@
 # Release notes
 
-## 1.1.0 · Bootstrap (unreleased)
+## 1.1.0 · Bootstrap — 2026-12-29
 
 - Inspect Git snapshots, create a reviewable project and graph, export the first order and diagnose configuration locally.
+- Infer cross-module JS/TS imports from committed files. Repeated setup preserves previous work and manual edits.
 - Register projects once, review drafts in the bilingual Setup tab and download Markdown.
 - Install a user-local command, check upgrades in isolation, back up offline data and switch back to the previous build.
+
+See the [Bootstrap guide](docs/setup.md). For 1.0 workspaces, stop and back up the original before starting 1.1 in a new directory. No model or automatic dispatch is enabled by installation.
 
 ## 1.0.0
 

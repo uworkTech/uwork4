@@ -1,6 +1,6 @@
 # uwork4 Bootstrap · 1.1
 
-Source: [uworkTech/uwork4](https://github.com/uworkTech/uwork4). If not installed, clone the public repository into a **new** directory outside the target project. Review the launcher and confirm the source before installation. Never replace an existing checkout.
+Source: [uwork4 1.1.0](https://github.com/uworkTech/uwork4/releases/tag/v1.1.0). If not installed, verify the release archive against its SHA-256 file and extract it to a **new** directory outside the target project. Review the launcher before installation. Never replace an existing checkout.
 
 **给编程助手的一句话：** 请按 uwork4 的 docs/setup.md 将当前 Git 项目接入本机工作台。先预览，登记后回读第一张工单。不要上传代码、启动模型或代我验收。
 

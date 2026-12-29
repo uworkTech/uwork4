@@ -8,7 +8,7 @@ A local workbench for software projects. Turn a request into a versioned design,
 
 [![MIT license](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
-[![Source](https://img.shields.io/badge/source-1.1.0-087961)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-1.1.0-087961)](https://github.com/uworkTech/uwork4/releases/tag/v1.1.0)
 [![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
 
 **Switch agents. Keep your project.** [Move on from Claude Code](#declaude) without rewriting your brief, design or acceptance criteria.
@@ -19,9 +19,11 @@ A local workbench for software projects. Turn a request into a versioned design,
 
 ## Quick start
 
-**Bootstrap (1.1 source checkout):** [Agent setup guide](docs/setup.md). Run `./start.command install` once. In your project's Git checkout, preview with `uwork4 inspect --markdown`, then run `uwork4 init`, `uwork4 doctor` and `uwork4 start`. The 1.0 download does not include these commands.
+**Connect an existing Git project:** Extract the [1.1.0 archive](https://github.com/uworkTech/uwork4/releases/tag/v1.1.0) and run `./start.command install` once in the extracted folder. In your project's Git checkout, preview with `uwork4 inspect --markdown`, then run `uwork4 init`, `uwork4 doctor` and `uwork4 start`. Review the first order in [Setup](http://127.0.0.1:18175/#setup). See the [Agent setup guide](docs/setup.md) for options.
 
-Extract the source archive. On macOS, double-click **start.command**. On Linux, run this from the extracted directory:
+**Upgrading from 1.0?** Stop the previous service, back up your workspace and extract 1.1.0 into a new folder. Keep the same data directory. The 1.0 launcher does not have an upgrade command.
+
+**Just exploring?** Skip CLI installation. On macOS, double-click **start.command**. On Linux, run this from the extracted directory:
 
 ```sh
 ./start.command
