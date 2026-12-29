@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dataDirectory, settings } from './src/config/settings.mjs'
 import { dispatch } from './src/dispatch/dispatch'
+import { guardWorkspace } from './src/config/activity'
 
 export { dispatch }
 
@@ -13,6 +14,7 @@ if (import.meta.main) {
   try {
     const file = settings(dir).dispatchFile || join(dir, 'dispatch.json')
     const bindings = JSON.parse(readFileSync(file, 'utf8'))
+    guardWorkspace(dir)
     db = new Database(join(dir, 'workbench.sqlite'), { readwrite: true, create: false })
     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000')
     const result = await dispatch(db, bindings, action, id, Number(version), undefined, recoveryId)

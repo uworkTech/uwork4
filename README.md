@@ -8,7 +8,7 @@ A local workbench for software projects. Turn a request into a versioned design,
 
 [![MIT license](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
-[![Release](https://img.shields.io/badge/release-1.0.0-087961)](CHANGELOG.md)
+[![Source](https://img.shields.io/badge/source-1.1.0-087961)](CHANGELOG.md)
 [![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
 
 **Switch agents. Keep your project.** [Move on from Claude Code](#declaude) without rewriting your brief, design or acceptance criteria.
@@ -18,6 +18,8 @@ A local workbench for software projects. Turn a request into a versioned design,
 ![Atlas sample project with milestones, owners and work orders at different stages](docs/assets/workbench-en.png)
 
 ## Quick start
+
+**Bootstrap (1.1 source checkout):** [Agent setup guide](docs/setup.md). Run `./start.command install` once. In your project's Git checkout, preview with `uwork4 inspect --markdown`, then run `uwork4 init`, `uwork4 doctor` and `uwork4 start`. The 1.0 download does not include these commands.
 
 Extract the source archive. On macOS, double-click **start.command**. On Linux, run this from the extracted directory:
 

@@ -7,14 +7,16 @@ const heading=title=>'<div class="heading"><h1>'+title+`</h1><small>${ui("本地
 let page
 function showLocal(){
  const [tab,sub]=location.hash.slice(1).split('/')
- page=['agents','arch','knowledge','observations'].includes(tab)?tab:'inbox'
+ page=['setup','agents','arch','knowledge','observations'].includes(tab)?tab:'inbox'
  const active=page==='arch'?'#arch/'+sub:'#'+page
  for(const link of document.querySelectorAll('nav a')){
   if(link.hash===active)link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  }
  const view=$('#view')
- if(page==='observations'){
+ if(page==='setup'){
+  showBootstrap(view)
+ }else if(page==='observations'){
   view.innerHTML=heading(ui("运行观测"))+`<section id="observations">${ui("读取回执…")}</section>`
   showObservations($('#observations'))
  }else if(page==='knowledge'){

@@ -3,6 +3,7 @@ import {knowledgeReader} from '../workspace/knowledge'
 import {browserAssets} from './assets.mjs'
 import {dataDirectory,settings} from '../config/settings.mjs'
 import {browserServer,siteServer} from './runtime'
+import {readiness} from '../bootstrap/status'
 
 export function localServer(dir:string,port=18175,container=false){
  const knowledge=knowledgeReader(settings(dir))
@@ -14,6 +15,8 @@ export function localServer(dir:string,port=18175,container=false){
   if(req.method==='GET'&&path==='/health'){
    db.query('SELECT 1 FROM tickets LIMIT 1').get()
    response=new Response('uwork4-ready')
+  }else if(req.method==='GET'&&path==='/bootstrap'){
+   response=Response.json(readiness(db))
   }else if(req.method==='GET'&&asset){
    response=new Response(asset.body,{headers:{'Content-Type':asset.type+'; charset=utf-8'}})
   }else if(path==='/observations'&&req.method==='GET'){

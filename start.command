@@ -1,7 +1,14 @@
 #!/bin/sh
 set -eu
 umask 077
-cd "$(dirname "$0")"
+export UWORK_CALLER="$PWD"
+entry="$0"
+if [ -L "$entry" ]; then entry="$(readlink "$entry")"; fi
+cd "$(dirname "$entry")"
+if [ "$#" -gt 0 ] && [ "${UWORK_MODE-local}" != local ]; then
+  echo 'Bootstrap is only available in local mode.' >&2
+  exit 1
+fi
 case "${UWORK_MODE-local}" in
   site)
     command -v bun >/dev/null || { echo "站点服务需要预先安装 Bun"; exit 1; }
@@ -22,6 +29,7 @@ show_url(){
   echo "uwork4  $url  ·  $UWORK_DATA"
   if [ "$(uname -s)" = Darwin ] && [ -z "${UWORK_NO_OPEN:-}" ]; then open "$url" || true; fi
 }
+if [ "$#" -eq 0 ]; then
 mkdir -p "$UWORK_DATA"
 engine="${DOCKER_HOST:-}"
 if [ -z "$engine" ] && command -v docker >/dev/null; then
@@ -37,6 +45,7 @@ if curl --noproxy '*' -fsS --max-time 2 "$url/health" 2>/dev/null | grep -qx 'uw
   show_url
   exit
 fi
+fi
 runtime="$(command -v bun || true)"
 if [ -z "$runtime" ]; then
   case "$(uname -s)-$(uname -m)" in
@@ -49,7 +58,7 @@ if [ -z "$runtime" ]; then
   cache="${XDG_CACHE_HOME:-$HOME/.cache}/uwork4/bun-1.4.5-$arch"
   runtime="$cache/bun"
   if [ ! -x "$runtime" ]; then
-    echo '正在为 uwork4 准备 Bun 1.4.5 …'
+    echo '正在为 uwork4 准备 Bun 1.4.5 …' >&2
     mkdir -p "$cache"
     work="$(mktemp -d "$cache/download.XXXXXXXX")"
     trap 'rm -f "$work/runtime.tgz" "$work/bun"; rmdir "$work"' EXIT
@@ -65,6 +74,16 @@ if [ -z "$runtime" ]; then
   fi
 fi
 unset UWORK_CONTAINER
+if [ "$#" -gt 0 ]; then
+  if [ "$1" = dispatch ]; then
+    shift
+    exec "$runtime" --no-env-file dispatch.ts "$@"
+  fi
+  if [ "$1" = start ] && [ "$#" -eq 1 ]; then
+    exec "$runtime" --no-env-file local.ts
+  fi
+  exec "$runtime" --no-env-file src/bootstrap/cli.ts "$@"
+fi
 "$runtime" local.ts &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' INT TERM HUP EXIT
