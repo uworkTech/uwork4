@@ -1,5 +1,6 @@
 // Only translate UI strings and protocol labels. Never rewrite arbitrary DOM text or user content.
 const englishLabels = {
+ "项目接入": "Setup",
  "当前与目标": "Current and target",
  "仅当前": "Current only",
  "仅目标": "Target only",

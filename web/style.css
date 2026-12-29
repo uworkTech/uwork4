@@ -10,7 +10,7 @@ code,kbd,.tile small{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 header{background:white;border-bottom:1px solid var(--border)}
 .bar,.brand,nav,.tools,.tools button,.heading,.stamp,.line,.legend,.legend a,.link,.group,.tile,.row,.chips,.chips button,.chips a,.status,.meta,.callout,.choices,.steps,.search,footer,summary,.switch{display:flex;align-items:center;gap:8px}
 .bar{gap:5%}.brand{font-size:23px;font-weight:750;letter-spacing:-1px}
-nav{gap:clamp(16px,2.4vw,36px);color:#516077;font-weight:500;white-space:nowrap}
+nav{gap:clamp(12px,1.65vw,24px);color:#516077;font-weight:500;white-space:nowrap}
 nav a{line-height:70px;position:relative;font-size:15px}
 nav a[aria-current]{color:var(--blue);font-weight:650}
 nav a[aria-current]:after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--blue);border-radius:4px}

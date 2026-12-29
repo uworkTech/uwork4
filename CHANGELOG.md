@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.1.0 · Bootstrap (unreleased)
+
+- Inspect Git snapshots, create a reviewable project and graph, export the first order and diagnose configuration locally.
+- Register projects once, review drafts in the bilingual Setup tab and download Markdown.
+- Install a user-local command, check upgrades in isolation, back up offline data and switch back to the previous build.
+
 ## 1.0.0
 
 First stable release of the MIT-licensed local workbench for macOS and Linux.

@@ -8,7 +8,7 @@
 
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![支持平台](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
-[![正式版](https://img.shields.io/badge/release-1.0.0-087961)](CHANGELOG.md)
+[![源码版本](https://img.shields.io/badge/source-1.1.0-087961)](CHANGELOG.md)
 [![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
 
 **换助手，不换项目。** [从 Claude Code 切换到其他工具](#declaude)，不用重写工单里的需求、设计和验收标准。
@@ -18,6 +18,8 @@
 ![Atlas 示例项目的里程碑、负责人和不同阶段的工单](docs/assets/workbench-zh-CN.png)
 
 ## 快速开始
+
+**Bootstrap（1.1 主线源码）**：[Agent 接入说明](docs/setup.md)。运行一次 `./start.command install`。进入你的 Git 项目，先用 `uwork4 inspect --markdown` 预览，确认后依次执行 `uwork4 init`、`uwork4 doctor` 和 `uwork4 start`。1.0 下载包不含这些命令。
 
 解压源码包。macOS 双击 **start.command**；Linux 在解压目录运行：
 
