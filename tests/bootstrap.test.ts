@@ -50,6 +50,36 @@ test('inspection uses committed, regular files and never exports credentials or 
   expect(()=>inspectProject(temp())).toThrow('checkout')
 })
 
+test('import edges require committed files in distinct modules and survive graph persistence',async()=>{
+  const path=fixture(), dir=temp()
+  mkdirSync(join(path,'src/core'),{recursive:true})
+  writeFileSync(join(path,'src/core/index.ts'),'export const n = 1')
+  writeFileSync(join(path,'web/helper.ts'),'export const n = 2')
+  writeFileSync(join(path,'web/app.ts'),[
+    "import {n} from '../src/core'",
+    "import '../src/core/index.ts'",
+    "import './helper'",
+    "import '../src/missing'",
+    "throw Error('must never execute project code')"
+  ].join('\n'))
+  mkdirSync(join(path,'src/linked'))
+  symlinkSync('../core/index.ts',join(path,'src/linked/index.ts'))
+  execFileSync('git',['-C',path,'add','.'])
+  execFileSync('git',['-C',path,'-c','user.name=Test','-c','user.email=test@example.org',
+    '-c','commit.gpgsign=false','commit','-qm','imports'])
+  writeFileSync(join(path,'web/app.ts'),'')
+  const profile=inspectProject(path)
+  expect(profile.modules).toEqual(['core','web'])
+  expect(profile.coverage).toEqual({parsed:3,total:3})
+  expect(profile.graph.edges).toEqual([{from:'module-1',to:'module-0',label:'import',stage:'now'}])
+  await initialize(dir,profile)
+  const db=new Database(join(dir,'workbench.sqlite'),{readonly:true})
+  try {
+    const graph=db.query('SELECT body FROM topology_versions').values()[0][0]
+    expect(JSON.parse(String(graph)).edges).toEqual(profile.graph.edges)
+  } finally { db.close() }
+})
+
 test('repeat onboarding preserves the order, graph, agent and first export across restarts',async()=>{
   const dir=temp(), profile=inspectProject(fixture()), options={agent:'reviewer',model:'test'}
   const first=await initialize(dir,profile,options) as any

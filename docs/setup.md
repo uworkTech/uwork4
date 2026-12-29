@@ -19,6 +19,10 @@ Run `uwork4 inspect --path . --markdown` in the target Git checkout. Only commit
 
 进入目标 Git 仓库，运行 `uwork4 inspect --path . --markdown`。仅分析有提交的仓库，不读未提交内容。核对项目标识和仓库路径；缺少远端时用 `--repo team/app`。图和功能描述为草稿，不是生产配置。
 
+The graph shows inferred local JS/TS imports, not runtime calls. It samples up to 24 modules, 256 files, 128 KiB per file and 4 MiB total. Paths must resolve to committed files. Missing edges do not prove independence.
+
+架构连线来自 JS/TS 文件的相对导入，不等同于运行时调用。预览显示扫描覆盖数。缺失引用、别名、未识别语言和超过限制的文件可能不显示，重复接入不会覆盖已保存的图。
+
 ## 3. Register / 登记
 
 - `uwork4 setup` prepares an empty local workspace. `uwork4 init --path . --json` (or `uwork4 setup --path . --json`) also registers the project, graph, note and first order. Repeat the same options to resume. A changed HEAD does not overwrite your edits. To review another snapshot use inspect; update the project manually.
