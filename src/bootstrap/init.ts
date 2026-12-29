@@ -22,10 +22,13 @@ export function localFile(dir:string) {
 }
 
 export function draftNote(p: Profile) {
+  const names=new Map(p.graph.nodes.map(node=>[node.id,node.name]))
+  const imports=p.graph.edges.map(edge=>names.get(edge.from)+' → '+names.get(edge.to))
   const lines = [
     '# '+p.project.key+' · Draft / 待核实',
     'Repository: '+p.project.repo, 'Revision: '+p.head,
     'Stack: '+p.stack.join(', '), 'Modules: '+p.modules.join(', '),
+    'Local JS/TS imports ('+p.coverage.parsed+'/'+p.coverage.total+' files): '+(imports.join(', ') || 'none detected'),
     'Manifests: '+p.manifests.join(', '), 'Dependencies: '+p.dependencies.join(', '),
     'Script names / runtime: '+p.commands.join(', '),
     'Deployment hint: '+(p.deployment || 'unknown'),
