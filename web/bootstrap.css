@@ -12,6 +12,11 @@
 .boot-tag[data-ready=true]{background:#e2f7ef;color:#006953}
 .boot-guide{background:#eaf0ff;border-color:#d6e0fd}
 .boot-guide small{letter-spacing:.1em;color:#214db5}
+.forge-catalog input{max-width:100%;border:1px solid var(--border);padding:7px 10px;border-radius:8px}
+.forge-repos{max-height:24rem;overflow:auto;margin-top:12px}
+.forge-repos .boot-links{padding:10px 0;border-top:1px solid var(--border)}
+.forge-repos a:first-child{margin-right:auto;overflow-wrap:anywhere}
+.forge-repos button{font-size:13px;overflow-wrap:anywhere}
 .boot-guide h2{margin-top:8px}
 .boot-layout pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .boot-guide pre{padding:16px;border-radius:10px;background:#13254a;color:white;line-height:2}

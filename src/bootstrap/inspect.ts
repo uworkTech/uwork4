@@ -2,24 +2,31 @@ import { execFileSync } from 'node:child_process'
 import { basename } from 'node:path'
 import { realpathSync } from 'node:fs'
 import { importGraph, type Source } from './imports'
+import { giteaRoot } from '../config/gitea.mjs'
 
 const languages = { ts:'TypeScript', tsx:'TypeScript', js:'JavaScript', mjs:'JavaScript', jsx:'JavaScript',
   py:'Python', go:'Go', rs:'Rust', java:'Java', kt:'Kotlin', swift:'Swift', vue:'Vue', php:'PHP', rb:'Ruby', cs:'C#' }
 const safe = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,39}$/
 const repoName = /^[a-zA-Z0-9][\w.-]*(\/[a-zA-Z0-9][\w.-]*)+$/
 
-function repository(remote: string) {
+function repository(remote: string, giteaOrigin?: string) {
   // Drop credentials, host, query and fragment. Never include a remote URL in a draft.
   try {
-    const path = remote.includes('://') ? new URL(remote).pathname.slice(1)
-      : remote.match(/^(?:[^@:]+@)?[^/:]+:(.+)$/)?.[1]
+    let path: string | undefined
+    if(remote.includes('://')){
+      const url=new URL(remote)
+      const site=giteaOrigin?giteaRoot(giteaOrigin):null
+      const prefix=site&&site.origin===url.origin?site.pathname.replace(/\/$/,'')+'/':'/'
+      if(!url.pathname.startsWith(prefix))return
+      path=url.pathname.slice(prefix.length)
+    }else path=remote.match(/^(?:[^@:]+@)?[^/:]+:(.+)$/)?.[1]
     const slug = path?.replace(/\.git$/, '')
     if (slug && repoName.test(slug)) return slug
   } catch {}
 }
 
 // Inspect committed paths and bounded manifest blobs. Do not follow links or run project scripts.
-export function inspectProject(folder: string, options: {key?: string; repo?: string} = {}) {
+export function inspectProject(folder: string, options: {key?: string; repo?: string; giteaOrigin?: string} = {}) {
   const git = (...args: string[]) => execFileSync('git', ['--no-replace-objects', '-C', folder, ...args], {
     timeout: 10000, maxBuffer: 8 * 1024 * 1024, encoding: 'utf8', stdio: ['ignore','pipe','ignore'],
     env: { PATH: process.env.PATH, GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' }
@@ -34,7 +41,7 @@ export function inspectProject(folder: string, options: {key?: string; repo?: st
   try { branch = git('symbolic-ref','--short','HEAD').trim() } catch {}
   try { origin = git('config','--local','--get','remote.origin.url').trim() } catch {}
   const name = basename(root)
-  const repo = options.repo ?? repository(origin) ?? (safe.test(name) ? 'local/' + name : '')
+  const repo = options.repo ?? repository(origin,options.giteaOrigin) ?? (safe.test(name) ? 'local/' + name : '')
   if (!repoName.test(repo) || repo.length > 120 || repo.endsWith('.git')) throw Error('Specify --repo owner/name')
   const key = options.key ?? repo.split('/').pop()!.toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,40)
   if (!/^[a-z][a-z0-9-]{1,39}$/.test(key) || key === 'uwork4-console') throw Error('Choose --key with 2–40 lowercase letters, digits or hyphens, starting with a letter.')

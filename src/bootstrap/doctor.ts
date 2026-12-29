@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { settings } from '../config/settings.mjs'
+import { giteaDirectory } from '../config/gitea.mjs'
 import { forge } from '../integrations/forge.mjs'
 import { stdioExecutor } from '../integrations/stdio.mjs'
 import { loopforge } from '../integrations/loopforge.mjs'
@@ -33,6 +34,7 @@ export function doctor(dir:string) {
     let bindings={}
     try {
       const cfg=settings(dir)
+      if(cfg.gitea!==undefined)add('Gitea / '+giteaDirectory(cfg.gitea).length+' repositories (config)','ok')
       const path=cfg.dispatchFile || join(dir,'dispatch.json')
       if (cfg.dispatchFile || existsSync(path)) {
         bindings=JSON.parse(readFileSync(path,'utf8'))

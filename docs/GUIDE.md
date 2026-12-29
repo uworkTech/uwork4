@@ -96,6 +96,7 @@ Create a project with ID demo and repository team/app. Check out the source comm
 | Provider | Example origin | Git reference |
 | --- | --- | --- |
 | github | https://github.com | refs/pull/42/head |
+| gitea | https://code.example.org/git | refs/pull/42/head |
 | gitlab | https://gitlab.com | refs/merge-requests/42/head |
 | onedev | https://code.example.org | refs/pulls/42/head |
 
@@ -109,6 +110,14 @@ bun dispatch.ts run fb_123 1
 ```
 
 plan checks the binding and task fingerprint. run invokes the program once, then checks the remote commit. Refresh the board. The order moves to manual acceptance only when the full commit, version and prerequisites match. Recheck the latest commit, target branch, CI and reviews before merging.
+
+### Gitea development integration
+
+Add `"gitea": {"origin":"https://code.example.org/git","sshPort":2222,"repositories":["team/app"]}` to workbench.json. Omit /git for a root installation or sshPort for HTTPS cloning. Setup lists clone URLs and PR links without creating projects or assigning executors.
+
+Use `uwork4 gitea --repo team/app` to read HEAD. Add `--pr 42` for the PR head and `--head <full-commit>` to verify an expected revision. With no arguments the command lists configured repositories. Use Git credentials or verified SSH host keys, not tokens in configuration.
+
+For dispatch, set `"provider":"gitea"` in dispatch.json with the same origin and repo. For SSH, set `"remote":"ssh://git@code.example.org:2222/team/app.git"` too. The web prefix is not part of the SSH path. Verification checks the current PR head only, not approvals, CI or merge status.
 
 ### Optional OneDev checks
 

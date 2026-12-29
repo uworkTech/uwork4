@@ -5,7 +5,7 @@ async function showBootstrap(root) {
   try {
     const response = await fetch('/bootstrap')
     if (!response.ok) throw Error()
-    const { projects } = await response.json()
+    const { projects, gitea } = await response.json()
     if (location.hash !== '#setup') return
     const command = 'uwork4 inspect --markdown\nuwork4 init --json\nuwork4 doctor'
     const cards = projects.map(item => `
@@ -43,6 +43,7 @@ async function showBootstrap(root) {
           <p>${t('最后运行诊断并刷新本页。密钥只在本机配置。','Run diagnostics and refresh this page. Keep secrets in local configuration.')}</p>
         </aside>
       </div>`
+    mountGitea(root.querySelector('.boot-layout section'),gitea)
     root.querySelector('#boot-refresh').onclick = () => showBootstrap(root)
     root.querySelector('#boot-copy').onclick = async event => {
       const button = event.currentTarget

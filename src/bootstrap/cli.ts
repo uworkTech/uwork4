@@ -1,7 +1,9 @@
 import { parseArgs } from 'node:util'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { dataDirectory } from '../config/settings.mjs'
+import { dataDirectory, settings } from '../config/settings.mjs'
+import { giteaDirectory } from '../config/gitea.mjs'
+import { forge } from '../integrations/forge.mjs'
 import { inspectProject } from './inspect'
 import { initialize, draftNote, localFile } from './init'
 import { doctor } from './doctor'
@@ -13,6 +15,7 @@ const usage = `uwork4 ${version}
   inspect [--path <checkout>]    Preview committed files without executing them (--markdown)
   init [--path <checkout>]       Register a draft, graph and first review order once
   doctor                         Check workspace, projects and executor configuration
+  gitea [--repo owner/name]      List configured repositories or read HEAD [--pr N [--head SHA]]
   dispatch plan|run|resume ...   Use the configured executor for an existing order
   start                          Run the workbench on loopback (foreground)
   upgrade [--from <source>]      Install a newer stable release or a trusted local build
@@ -27,6 +30,7 @@ try {
     json:{type:'boolean'},guide:{type:'boolean'},help:{type:'boolean'},version:{type:'boolean'},
     markdown:{type:'boolean'},path:{type:'string'},key:{type:'string'},repo:{type:'string'},
     from:{type:'string'},agent:{type:'string'},model:{type:'string'},tools:{type:'string'},
+    pr:{type:'string'},head:{type:'string'},
     skill:{type:'string',multiple:true},mcp:{type:'string',multiple:true}
   }})
   const [cmd]=positionals
@@ -35,15 +39,30 @@ try {
   else if (v.help || !cmd) console.log(usage)
   else {
     if (positionals.length!==1) throw Error('Use --path <checkout>. See --help.')
+    if(cmd!=='gitea'&&(v.pr!==undefined||v.head!==undefined))throw Error('Use --pr and --head only with gitea.')
     if (process.env.UWORK_MODE && process.env.UWORK_MODE!=='local' ||
         ['INBOX_TOKEN','INBOX_STORE','INBOX_BIND','UWORK_SITE_FILE','UWORK_EXECUTION_FILE','CONSOLE_AUTO_RELEASE'].some(k=>k in process.env))
       throw Error('Bootstrap is available only in a local workspace.')
     const dir=dataDirectory()
     const base=process.env.UWORK_CALLER || process.cwd()
-    const inspect=()=>inspectProject(resolve(base,v.path??'.'),{key:v.key,repo:v.repo})
+    const inspect=()=>inspectProject(resolve(base,v.path??'.'),{key:v.key,repo:v.repo,giteaOrigin:settings(dir).gitea?.origin})
     const options={agent:v.agent,model:v.model,tools:v.tools,skill:v.skill,mcp:v.mcp}
     let result
     switch (cmd) {
+      case 'gitea': {
+        const config=settings(dir).gitea
+        const repos=giteaDirectory(config)
+        if(!config)throw Error('Configure gitea in workbench.json first.')
+        if(v.repo===undefined&&v.pr===undefined&&v.head===undefined){result=repos;break}
+        const entry=repos.find(r=>r.repo===v.repo)
+        if(!entry)throw Error('Choose a configured repository with --repo owner/name.')
+        if(v.pr!==undefined&&!/^[1-9]\d*$/.test(v.pr)||v.head!==undefined&&v.pr===undefined)
+          throw Error('Expected --pr <positive number> [--head <commit>].')
+        const remote=forge({provider:'gitea',origin:config.origin,...entry})
+        const number=v.pr===undefined?undefined:Number(v.pr)
+        result={repo:entry.repo,...(v.head===undefined?remote.inspect(number):remote.verify(number,v.head))}
+        break
+      }
       case 'inspect': {
         const profile=inspect()
         result=v.markdown ? draftNote(profile) : profile

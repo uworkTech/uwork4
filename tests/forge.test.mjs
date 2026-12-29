@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {forge} from '../src/integrations/forge.mjs'
+import {giteaDirectory} from '../src/config/gitea.mjs'
 import {stdioExecutor} from '../src/integrations/stdio.mjs'
 
 const sha='a'.repeat(40)
 for(const [provider,repo,path,ref] of [
  ['github','team/demo','pull','pull'],
+ ['gitea','team/demo','pulls','pull'],
  ['gitlab','team/sub/demo','-/merge_requests','merge-requests'],
  ['onedev','team/demo','~pulls','pulls']
 ]){
@@ -24,6 +26,26 @@ for(const [provider,repo,path,ref] of [
   assert.throws(()=>f.verify(17,sha.slice(0,8)))
  })
 }
+test('Gitea validates web prefix, transport and directory before invoking Git',()=>{
+ const origin='https://git.example.org:6620/git',repo='team/app'
+ const binding={provider:'gitea',origin,repo}
+ const ssh='ssh://git@git.example.org:6621/team/app.git'
+ const cfg={origin,sshPort:6621,repositories:[repo],secret:'ignored'}
+ assert.deepEqual(giteaDirectory(cfg),[{repo,url:origin+'/'+repo,remote:ssh}])
+ assert.throws(()=>giteaDirectory({...cfg,repositories:[repo,'TEAM/app']}))
+ for(const change of [{origin:'http://git.example.org'},{origin:origin+'/'},{origin:origin+'/../other'},
+   {origin:origin+'?token=a'},{origin:origin+'#x'},{repo:'a/b/c'},{repo:'a/..'},
+   {remote:origin+'/other/app.git'},{remote:'https://git.example.org/git/team/app.git'},
+   {remote:'ssh://git@git.example.org:6621/git/team/app.git'},{remote:ssh.replace('git@','git:pass@')}]){
+  assert.throws(()=>forge({...binding,...change}))
+ }
+ const remote=forge(binding)
+ assert.equal(remote.inspect(undefined,(url,ref)=>{
+  assert.equal(url,origin+'/team/app.git')
+  return sha+'\t'+ref
+ }).head,sha)
+ assert.throws(()=>remote.inspect(5,()=>sha+'\trefs/pull/6/head'))
+})
 test('repository and remote must agree',()=>{
  const ok={provider:'github',origin:'https://git.example.org',repo:'team/app'}
  for(const invalid of [{provider:'constructor'},{repo:'org/group/app'},{repo:'team/..'},

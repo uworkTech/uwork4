@@ -15,6 +15,25 @@ const demo={repo:'example/workbench',origin:'https://git.example.org',provider:'
   agent:'test',agentVersion:'v2',tokens:178,summary:task.acceptance,session:'example-session',delivery:'ignored'}))
  `]}}
 const config={'uwork4-console':demo}
+test('Gitea dispatch verifies the PR head, not an archived OneDev ref',async()=>{
+ const db=new Database(':memory:')
+ try{
+  const {id,send}=await setup(db)
+  const site={...demo,provider:'gitea',origin:'https://code.example.org:6620/git',
+   remote:'ssh://git@code.example.org:6621/example/workbench.git'}
+  const invoke=(action,read)=>dispatch(db,{'uwork4-console':site},action,id,1,read)
+  await expect(invoke('run',()=>head+'\trefs/onedev/pulls/7/head')).rejects.toThrow('远端提交不匹配')
+  const result=await invoke('resume',(url,ref)=>{
+   expect(url).toBe(site.remote)
+   expect(ref).toBe('refs/pull/7/head')
+   return head+'\t'+ref
+  })
+  expect(result.stage).toBe('待验收')
+  const item=(await send('board')).items[0]
+  expect(item.runs[0].review.provider).toBe('gitea')
+  expect(item.runs[0].delivery).toBe(site.origin+'/example/workbench/pulls/7')
+ }finally{db.close()}
+})
 const match=(_,ref)=>head+'\t'+ref
 async function setup(db){
  const board=createBoard(db,{agents:agentCatalog(db)})

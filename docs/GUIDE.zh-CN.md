@@ -106,6 +106,7 @@
 | provider | 网页根地址示例 | 核对的 Git 引用 |
 | --- | --- | --- |
 | github | https://github.com | refs/pull/42/head |
+| gitea | https://code.example.org/git | refs/pull/42/head |
 | gitlab | https://gitlab.com | refs/merge-requests/42/head |
 | onedev | https://code.example.org | refs/pulls/42/head |
 
@@ -119,6 +120,14 @@ bun dispatch.ts run fb_123 1
 ```
 
 plan 输出项目、版本和任务指纹。run 启动一次已绑定程序并核对远端提交。刷新工作台查看结果。只有编号所指的远端提交与执行器返回的完整提交号一致，且工单版本和前置条件仍有效，才会登记到待验收。回读时间只代表本次核对。合并前请再确认最新提交、目标分支、CI 和审阅结果。
+
+### Gitea 开发扩展
+
+在工作区的 workbench.json 中添加 `"gitea": {"origin":"https://code.example.org/git","sshPort":2222,"repositories":["team/app"]}`。网页部署在域名根目录时去掉 /git，使用 HTTPS 克隆时省略 sshPort。仓库列表在「项目接入」页提供克隆地址和 PR 入口，不自动创建项目或分配执行器。
+
+运行 `uwork4 gitea --repo team/app` 读取 HEAD。加 `--pr 42` 读取 PR 源提交，加 `--head <完整提交号>` 校验预期值。不传参数可查看目录。使用 Git 凭据管理或已验证的 SSH 主机密钥，不在配置中存放令牌。
+
+实际派发需在 dispatch.json 中设置 `"provider":"gitea"`、相同的 origin 和 repo；使用独立 SSH 端口时同时配置 `"remote":"ssh://git@code.example.org:2222/team/app.git"`。网页子路径不属于 SSH 仓库路径。只核对 PR 当前提交，不推断审批、CI 或合并状态。
 
 ### 可选的 OneDev 审阅与构建核对
 

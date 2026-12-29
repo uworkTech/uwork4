@@ -4,9 +4,12 @@ import {browserAssets} from './assets.mjs'
 import {dataDirectory,settings} from '../config/settings.mjs'
 import {browserServer,siteServer} from './runtime'
 import {readiness} from '../bootstrap/status'
+import {giteaDirectory} from '../config/gitea.mjs'
 
 export function localServer(dir:string,port=18175,container=false){
- const knowledge=knowledgeReader(settings(dir))
+ const config=settings(dir)
+ const knowledge=knowledgeReader(config)
+ const gitea=giteaDirectory(config.gitea)
  const assets=browserAssets()
  return browserServer(dir,port,container,async(req,db,handle)=>{
   const path=new URL(req.url).pathname
@@ -16,7 +19,7 @@ export function localServer(dir:string,port=18175,container=false){
    db.query('SELECT 1 FROM tickets LIMIT 1').get()
    response=new Response('uwork4-ready')
   }else if(req.method==='GET'&&path==='/bootstrap'){
-   response=Response.json(readiness(db))
+   response=Response.json({...readiness(db),...(gitea.length?{gitea}:{})})
   }else if(req.method==='GET'&&asset){
    response=new Response(asset.body,{headers:{'Content-Type':asset.type+'; charset=utf-8'}})
   }else if(path==='/observations'&&req.method==='GET'){

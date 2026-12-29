@@ -52,7 +52,7 @@ The badge means you can switch tools. You don't need a Claude account, and you'r
 
 - **Designs and diagrams.** Each order references a specific design revision. Current and target architecture share component data with the deployment view. Export to draw.io or attach an SVG snapshot.
 - **Knowledge and agents.** Browse a read-only Markdown directory, link to Obsidian, and pin a version of a prompt with Git references for Skills and MCP tools.
-- **Delivery and cost.** Import a receipt manually or dispatch from the CLI. Check review commits on GitHub, GitLab or OneDev. Compare reported tokens, time and tool calls by project or agent. Missing metrics are not zero.
+- **Delivery and cost.** Import a receipt manually or dispatch from the CLI. Check review commits on GitHub, GitLab, Gitea or OneDev. Compare reported tokens, time and tool calls by project or agent. Missing metrics are not zero.
 
 ## Development and safety
 
