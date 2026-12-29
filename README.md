@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/mark.svg" width="64" alt="uwork4"></p>
+<p align="center"><img src="docs/assets/mark.svg" width="64" alt="uwork4"></p>
 
 # uwork4
 
-**English** · [简体中文](README.zh-CN.md)　|　[Quick start](#quick-start) · [Guide](GUIDE.md) · [Release notes](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md)　|　[Quick start](#quick-start) · [Guide](docs/GUIDE.md) · [Release notes](CHANGELOG.md)
 
 A local workbench for software projects. Turn a request into a versioned design, hand it to a coding agent, and check the result against the criteria you wrote.
 
@@ -15,7 +15,7 @@ A local workbench for software projects. Turn a request into a versioned design,
 
 [Website](https://uwork.tech/) · [Agent guide](https://uwork.tech/api/v1/agent?lang=en) · [Download](https://uwork.tech/#start)
 
-![Atlas sample project with milestones, owners and work orders at different stages](assets/workbench-en.png)
+![Atlas sample project with milestones, owners and work orders at different stages](docs/assets/workbench-en.png)
 
 ## Quick start
 
@@ -42,7 +42,7 @@ The badge means you can switch tools. You don't need a Claude account, and you'r
 
 1. If your brief lives in a Claude Code chat, copy the decisions and acceptance checks into a new uwork4 order. Leave out secrets. This transfers the task, not the chat history.
 2. Set the order to **Scheduled** and save. If you pin an agent, select the replacement version before exporting. Use **Export task JSON**, review the contents, then give the file to another coding agent alongside the same code revision.
-3. Ask the agent to report evidence for each check. For a [manual receipt](GUIDE.md#manual-handoff), use the new export's `ref` and, if present, copy `agent.digest` to `agentDigest`. Verify the result before accepting it.
+3. Ask the agent to report evidence for each check. For a [manual receipt](docs/GUIDE.md#manual-handoff), use the new export's `ref` and, if present, copy `agent.digest` to `agentDigest`. Verify the result before accepting it.
 
 ## What stays connected
 
@@ -52,6 +52,8 @@ The badge means you can switch tools. You don't need a Claude account, and you'r
 
 ## Development and safety
 
+Start with the [code map](CONTRIBUTING.md#code-map). The server and CLI share the work order model, but only the CLI runs executors.
+
 With Bun 1.4.5 installed, run directly from source. No package installation or build step is required.
 
 ```sh
@@ -59,6 +61,6 @@ bun run test
 bun start
 ```
 
-Local mode has **no login**. Use it on a trusted single-user machine. Stop with Ctrl+C or `docker compose down` from the original directory. Back up the entire `~/.uwork4` directory while stopped before upgrading. The [guide](GUIDE.md) covers custom paths, optional workflow integrations and the separate private API configuration.
+Local mode has **no login**. Use it on a trusted single-user machine. Stop with Ctrl+C or `docker compose down` from the original directory. Back up the entire `~/.uwork4` directory while stopped before upgrading. The [guide](docs/GUIDE.md) covers custom paths, optional workflow integrations and the separate private API configuration.
 
-[Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](DEPENDENCIES.md) · [MIT license](LICENSE)
+[Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](docs/DEPENDENCIES.md) · [MIT license](LICENSE)

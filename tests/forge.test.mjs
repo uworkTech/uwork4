@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {forge,stdioExecutor} from './forge.mjs'
+import {forge} from '../src/integrations/forge.mjs'
+import {stdioExecutor} from '../src/integrations/stdio.mjs'
 
 const sha='a'.repeat(40)
 for(const [provider,repo,path,ref] of [

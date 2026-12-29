@@ -3,11 +3,11 @@ import {timingSafeEqual} from 'node:crypto'
 import {existsSync,mkdirSync} from 'node:fs'
 import {isIPv4} from 'node:net'
 import {isAbsolute,join} from 'node:path'
-import {agentCatalog} from './agents'
-import {createBoard} from './board'
-import {mysqlStore} from './inbox/mysql-store'
-import {boundTarget,loadTargets} from './project-execution.mjs'
-import {loadSite} from './site-config.mjs'
+import {agentCatalog} from '../workspace/agents'
+import {createBoard} from '../board'
+import {mysqlStore} from '../storage/mysql-store'
+import {boundTarget,loadTargets} from '../config/project-execution.mjs'
+import {loadSite} from '../config/site-config.mjs'
 
 type Env=Record<string,string|undefined>
 type Access={workerAccess:boolean,publisherAccess:boolean}

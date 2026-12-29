@@ -2,16 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import vm from 'node:vm'
+import {dirname,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
 
-const read=path=>readFileSync(path,'utf8')
-const source=existsSync('package-local.ts')
-const docs=path=>source?'public/'+path:path
+const root=fileURLToPath(new URL('../',import.meta.url))
+const read=path=>readFileSync(resolve(root,path),'utf8')
+const web=path=>read('web/'+path)
 const han=/\p{Script=Han}/u
 
 test('release pages keep language, launch commands, local links and screenshots paired',()=>{
  const commands=md=>[...md.matchAll(/```sh\n([\s\S]+?)```/g)].map(m=>m[1])
- const en=read(docs('README.md')),cn=read(docs('README.zh-CN.md'))
- const guide=read(docs('GUIDE.md')),zh=read(source?'LOCAL.md':'GUIDE.zh-CN.md')
+ const en=read('README.md'),cn=read('README.zh-CN.md')
+ const guide=read('docs/GUIDE.md'),zh=read('docs/GUIDE.zh-CN.md')
  assert.deepEqual(commands(en),['./start.command\n','bun run test\nbun start\n'])
  assert.deepEqual(commands(en),commands(cn))
  assert.deepEqual(commands(guide),commands(zh))
@@ -22,25 +24,19 @@ test('release pages keep language, launch commands, local links and screenshots 
  assert.match(en,/\[Quick start\]\(#quick-start\)/)
  assert.match(en,/^## Quick start$/m)
  assert.match(cn,/^## 快速开始$/m)
- assert.ok(existsSync(docs('assets/mark.svg')))
- const version=source?read('package-local.ts').match(/version:'([^']+)'/)[1]:JSON.parse(read('package.json')).version
+ const version=JSON.parse(read('package.json')).version
  for(const [text,lang] of [[en,'en'],[cn,'zh-CN']]){
   assert.ok(text.includes(version.replaceAll('-','--')))
-  assert.ok(text.includes('](assets/workbench-'+lang+'.png)'))
+  assert.ok(text.includes('](docs/assets/workbench-'+lang+'.png)'))
   assert.ok(text.includes('](LICENSE)'))
  }
- assert.notDeepEqual(readFileSync(docs('assets/workbench-en.png')),readFileSync(docs('assets/workbench-zh-CN.png')))
- for(const text of [en,cn,guide,zh]){
-  for(const [,path] of text.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)){
+ assert.ok(existsSync(resolve(root,'docs/assets/mark.svg')))
+ assert.notDeepEqual(readFileSync(resolve(root,'docs/assets/workbench-en.png')),readFileSync(resolve(root,'docs/assets/workbench-zh-CN.png')))
+ for(const file of ['README.md','README.zh-CN.md','docs/GUIDE.md','docs/GUIDE.zh-CN.md']){
+  for(const [,path] of read(file).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)){
    if(/^https?:/.test(path))continue
-   const target=source&&path==='GUIDE.zh-CN.md'?'LOCAL.md':path
-   assert.ok(existsSync(target)||source&&existsSync(docs(target)),path)
+   assert.ok(existsSync(resolve(root,dirname(file),path)),file+': '+path)
   }
- }
- if(source){
-  const pack=read('package-local.ts')
-  for(const path of ['language.js','public/README.md','public/README.zh-CN.md','public/GUIDE.md','public/assets/mark.svg','language.test.mjs'])
-   assert.ok(pack.includes("'"+path+"'"),path)
  }
 })
 
@@ -52,7 +48,7 @@ function browser(lang,response={}){
   location:{href:'http://127.0.0.1/',hash:''},document:{documentElement:{},querySelectorAll:()=>[],
    querySelector:()=>({getAttribute:()=>''}),addEventListener(){}},
   $:s=>els[s],heading:t=>t,escapeText:s=>String(s).replaceAll('<','&lt;')})
- vm.runInContext(['language.js','deploy.js','inbox.js','knowledge.js'].map(read).join('\n'),sandbox)
+ vm.runInContext(['language.js','deploy.js','inbox.js','knowledge.js'].map(web).join('\n'),sandbox)
  return {sandbox,els}
 }
 
@@ -63,8 +59,8 @@ test('browser language, overrides, graph controls and source labels have transla
  assert.equal(c.workbenchLanguage('zh-CN','en-US'),'zh-CN')
  assert.equal(c.workbenchLanguage('invalid','fr'),'en')
  assert.equal(c.workbenchText('请填写验收依据或阻塞原因'),'Enter acceptance evidence or a reason for blocking.')
- for(const file of ['deploy.js','inbox.js','knowledge.js','local.js']){
-  for(const [,label] of read(file).matchAll(/(?:ui|graphText)\(["']([^"']+)["']\)/g))
+ for(const file of ['deploy.js','inbox.js','knowledge.js','app.js']){
+  for(const [,label] of web(file).matchAll(/(?:ui|graphText)\(["']([^"']+)["']\)/g))
    assert.doesNotMatch(c.workbenchText(label),han,file+': '+label)
  }
  assert.doesNotMatch(c.projectBoard()+c.projectEditor()+c.agentPicker([],{},false),han)

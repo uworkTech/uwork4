@@ -1,6 +1,6 @@
 # uwork4 · User guide
 
-[Home](README.md) · [简体中文](GUIDE.zh-CN.md)
+[Home](../README.md) · [简体中文](GUIDE.zh-CN.md)
 
 ## Launch and storage
 
@@ -8,7 +8,7 @@ Use `./start.command` on Linux or double-click it on macOS. Open http://127.0.0.
 
 Stop the native process with Ctrl+C. For a container, run `docker compose down` in the same directory. Stop and back up the entire workspace before upgrading. Set PORT to change the port and UWORK_DATA to an absolute path to change the workspace (default `~/.uwork4`). Use the same workspace for the CLI and server. In Docker the application is read-only and the workspace is mounted at /data. Set knowledgeDir to /data/notes to use a notes folder in that workspace. Mount other host note directories read-only.
 
-Use the [first order walkthrough](README.md#try-a-work-order) to test manual acceptance. Editing a project creates a new revision. Existing orders retain their design until explicitly updated. Use the discussion to add replies and images. Marking an area records coordinates and scroll position, not a screenshot. Accept prerequisites before the dependent order. In the architecture views, edit components and connections and save revisions. The deployment view uses the same data.
+Use the [first order walkthrough](../README.md#try-a-work-order) to test manual acceptance. Editing a project creates a new revision. Existing orders retain their design until explicitly updated. Use the discussion to add replies and images. Marking an area records coordinates and scroll position, not a screenshot. Accept prerequisites before the dependent order. In the architecture views, edit components and connections and save revisions. The deployment view uses the same data.
 
 ## Knowledge and settings
 
@@ -174,10 +174,10 @@ Filter receipts by project or agent revision to compare deliveries, accepted ord
 
 Install Bun first. With the settings below, run `./start.command` or `bun local.ts`. Site mode does not start Compose, download runtimes or open a browser. Supply your own authentication proxy, session service, worker and publisher.
 
-- Set UWORK_MODE=site, STATE_DIRECTORY (separate absolute path), INBOX_BIND (IPv4), PORT (default 18174), INBOX_STORE (sqlite or mysql) and UWORK_SITE_FILE (protected absolute path; see [example](examples/site.json)). Inject INBOX_TOKEN through the service manager as 32 random bytes encoded in lowercase hexadecimal.
+- Set UWORK_MODE=site, STATE_DIRECTORY (separate absolute path), INBOX_BIND (IPv4), PORT (default 18174), INBOX_STORE (sqlite or mysql) and UWORK_SITE_FILE (protected absolute path; see [example](../examples/site.json)). Inject INBOX_TOKEN through the service manager as 32 random bytes encoded in lowercase hexadecimal.
 - Both bearer token and peer address are checked. Use separate trusted addresses for worker and publisher. The publisher forwards authenticated requests. Do not rely on forwarded headers, expose the API publicly or send the token to browsers. Restrict sources and encrypt transport.
 - SQLite uses projects.sqlite. MySQL requires a separate initialized database and does not fall back to SQLite. Back up agents.sqlite separately for both. Never reuse the personal workspace.
-- For MySQL install PyMySQL 1.1.2 in system Python 3. Point CREDENTIALS_DIRECTORY at a protected absolute directory containing mysql.json with host, port (default 3306), user, password, database and ca (CA certificate path). TLS and server identity verification are required. Pass `{"mode":"check"}` to `python3 -I inbox/mysql_store.py` on stdin to check the initialized database.
+- For MySQL install PyMySQL 1.1.2 in system Python 3. Point CREDENTIALS_DIRECTORY at a protected absolute directory containing mysql.json with host, port (default 3306), user, password, database and ca (CA certificate path). TLS and server identity verification are required. Pass `{"mode":"check"}` to `python3 -I src/storage/mysql_store.py` on stdin to check the initialized database.
 - For a new MySQL site initialize with site SQLite first. Stop and back up the service, then pass `{"mode":"migrate","folder":"<absolute folder containing projects.sqlite>"}` to the same utility. Use an empty dedicated database. After verification restore agents.sqlite into a new site directory. Retain the old directory for rollback. Only migration needs table creation privileges.
 
 ## Tests

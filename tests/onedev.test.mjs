@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {oneDev,oneDevCheck} from './onedev.mjs'
-import {mergeOnce} from './release-policy.mjs'
+import {oneDev,oneDevCheck} from '../src/integrations/onedev.mjs'
+import {mergeOnce} from '../src/delivery/release-policy.mjs'
 
 const target={repo:'team/workbench',oneDev:10,branch:'trunk',ci:'verify'}
 const head='a'.repeat(40),base='b'.repeat(40),preview='c'.repeat(40)

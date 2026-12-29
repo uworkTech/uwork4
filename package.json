@@ -6,6 +6,6 @@
   "private": true,
   "scripts": {
     "start": "bun local.ts",
-    "test": "bun test ./inbox/*.test.ts ./forge.test.mjs ./onedev.test.mjs ./language.test.mjs"
+    "test": "bun test ./tests"
   }
 }

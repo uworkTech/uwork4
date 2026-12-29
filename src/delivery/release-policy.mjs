@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {assess,decide} from './delivery.mjs'
+import {assess,decide} from './review.mjs'
 
 const hash=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)
 export function digest(content){

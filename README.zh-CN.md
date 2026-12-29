@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/mark.svg" width="64" alt="uwork4"></p>
+<p align="center"><img src="docs/assets/mark.svg" width="64" alt="uwork4"></p>
 
 # uwork4
 
-[English](README.md) · **简体中文**　|　[快速开始](#快速开始) · [使用指南](GUIDE.zh-CN.md) · [版本记录](CHANGELOG.md)
+[English](README.md) · **简体中文**　|　[快速开始](#快速开始) · [使用指南](docs/GUIDE.zh-CN.md) · [版本记录](CHANGELOG.md)
 
 面向软件项目的本地工作台。把需求和设计版本关联起来，交给编程助手执行，再按事先写下的标准验收。
 
@@ -15,7 +15,7 @@
 
 [官网](https://uwork.tech/) · [Agent 接入](https://uwork.tech/agent) · [下载](https://uwork.tech/#start)
 
-![Atlas 示例项目的里程碑、负责人和不同阶段的工单](assets/workbench-zh-CN.png)
+![Atlas 示例项目的里程碑、负责人和不同阶段的工单](docs/assets/workbench-zh-CN.png)
 
 ## 快速开始
 
@@ -42,7 +42,7 @@
 
 1. 如果需求还在 Claude Code 对话里，把关键决定和验收标准整理到一张新工单中，去掉敏感信息。这里交接的是任务，不会自动迁移聊天记录。
 2. 把工单设为**已排期**并保存。如果要绑定助手，先选好新版本再**导出任务 JSON**。检查文件内容后，把它交给另一个编程助手，让它从同一版代码开始工作。
-3. 请新助手逐项提供验收证据。使用[手动回执](GUIDE.zh-CN.md#外部工具交接)时，沿用本次导出的 `ref`；如有 `agent.digest`，将其原样填入 `agentDigest`。核对结果后再验收。
+3. 请新助手逐项提供验收证据。使用[手动回执](docs/GUIDE.zh-CN.md#外部工具交接)时，沿用本次导出的 `ref`；如有 `agent.digest`，将其原样填入 `agentDigest`。核对结果后再验收。
 
 ## 项目里能管理什么
 
@@ -52,6 +52,8 @@
 
 ## 源码运行与安全
 
+开发前可先看[代码导览](CONTRIBUTING.md#code-map)。服务端和命令行共用工单逻辑，只有命令行能调用执行器。
+
 已安装 Bun 1.4.5 时，直接在源码目录运行，无需安装依赖包或编译。
 
 ```sh
@@ -59,6 +61,6 @@ bun run test
 bun start
 ```
 
-本地模式**没有登录验证**，仅限可信的单用户设备。按 Ctrl+C 停止本机进程，容器模式在原目录运行 `docker compose down`。升级前请停服备份整个 `~/.uwork4` 目录。自定义路径、可选工作流和独立私有接口的配置见[使用指南](GUIDE.zh-CN.md)。
+本地模式**没有登录验证**，仅限可信的单用户设备。按 Ctrl+C 停止本机进程，容器模式在原目录运行 `docker compose down`。升级前请停服备份整个 `~/.uwork4` 目录。自定义路径、可选工作流和独立私有接口的配置见[使用指南](docs/GUIDE.zh-CN.md)。
 
-[安全说明](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [依赖声明](DEPENDENCIES.md) · [MIT 许可证](LICENSE)
+[安全说明](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [依赖声明](docs/DEPENDENCIES.md) · [MIT 许可证](LICENSE)

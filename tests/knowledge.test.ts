@@ -3,7 +3,7 @@ import {mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {localServer} from '../local'
-import {settings,dashboardSettings} from '../settings.mjs'
+import {settings,dashboardSettings} from '../src/config/settings.mjs'
 
 test('知识库默认关闭，按需访问，拒绝跨站和目录外笔记',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'knowledge-'))

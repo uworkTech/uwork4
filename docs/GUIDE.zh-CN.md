@@ -1,6 +1,6 @@
 # uwork4 · 使用指南
 
-[返回首页](README.zh-CN.md) · [English](GUIDE.md)
+[返回首页](../README.zh-CN.md) · [English](GUIDE.md)
 
 ## 一键启动
 
@@ -184,10 +184,10 @@ plan 输出项目、版本和任务指纹。run 启动一次已绑定程序并�
 
 个人使用不需要设置以下选项。运维人员可用同一份源码和相同启动命令运行私有工单 API。预先安装 Bun，配置环境后运行 `./start.command` 或 `bun local.ts`。此时不会打开浏览器、自动下载运行时或启动本机 Compose。登录页面、用户会话、执行器和发布代理由站点提供，不包含在源码包里。
 
-- 显式设置 UWORK_MODE=site、STATE_DIRECTORY（独立绝对路径）、INBOX_BIND（服务监听 IPv4）、PORT（默认 18174）、INBOX_STORE（sqlite 或 mysql）、UWORK_SITE_FILE（受保护的绝对路径，格式见 [示例](examples/site.json)）。使用服务管理器注入 INBOX_TOKEN（32 字节随机值编码为 64 位小写十六进制）。
+- 显式设置 UWORK_MODE=site、STATE_DIRECTORY（独立绝对路径）、INBOX_BIND（服务监听 IPv4）、PORT（默认 18174）、INBOX_STORE（sqlite 或 mysql）、UWORK_SITE_FILE（受保护的绝对路径，格式见 [示例](../examples/site.json)）。使用服务管理器注入 INBOX_TOKEN（32 字节随机值编码为 64 位小写十六进制）。
 - 同时校验 Bearer 令牌和实际对端地址。worker 与 publisher 应为不同的受信任来源；前者执行任务，后者转发通过用户认证的请求和发布操作。不要信任浏览器发来的转发地址。部署在受保护的网络，限制来源并配置加密传输，不对公网开放。不要在浏览器保存该令牌。
 - sqlite 使用 projects.sqlite，mysql 需要独立的已初始化数据库。两者都在站点目录保存 agents.sqlite，单独备份。不要复用个人工作区。MySQL 不可用时不会降级写入 SQLite。
-- 使用 mysql 时，在系统 Python 3 安装 PyMySQL 1.1.2，设置 CREDENTIALS_DIRECTORY 指向受保护的绝对目录。其 mysql.json 包含 host、port（默认 3306）、user、password、database 和 ca（CA 证书路径）。要求数据库启用 TLS 并校验服务器名称。将 `{"mode":"check"}` 传给 `python3 -I inbox/mysql_store.py` 的标准输入可检查已初始化库。
+- 使用 mysql 时，在系统 Python 3 安装 PyMySQL 1.1.2，设置 CREDENTIALS_DIRECTORY 指向受保护的绝对目录。其 mysql.json 包含 host、port（默认 3306）、user、password、database 和 ca（CA 证书路径）。要求数据库启用 TLS 并校验服务器名称。将 `{"mode":"check"}` 传给 `python3 -I src/storage/mysql_store.py` 的标准输入可检查已初始化库。
 - 新建 MySQL 站点时，先用站点 sqlite 初始化，在停止服务、备份后，将 `{"mode":"migrate","folder":"<含 projects.sqlite 的绝对路径>"}` 传给同一工具。目标必须是专用空库。校验后在新的站点目录恢复 agents.sqlite，保留原目录用于回退。迁移模式需要建表权限，日常服务账号不需要。
 
 ## 运行测试

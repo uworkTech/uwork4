@@ -1,37 +1,22 @@
-import {handover} from './handover'
-import {consoleKey,projectCatalog} from './projects'
-import {topologyStore} from './topology.mjs'
-import {dependencyError,blockers,milestones,handoff} from './planning.mjs'
+import {handover} from '../delivery/handover'
+import {consoleKey,projectCatalog} from '../workspace/projects'
+import {topologyStore} from '../workspace/topology.mjs'
+import {dependencyError,blockers,handoff} from './planning.mjs'
 import {supervisor} from './goal-service'
-import {mergeProof,releaseMatches} from './release-policy.mjs'
-import {tickets} from './inbox/tickets'
+import {mergeProof,releaseMatches} from '../delivery/release-policy.mjs'
+import {tickets} from './tickets'
+import {boardEvents,projectOf} from './events'
+import {boardQuery,stages} from './queries'
 
 export function createBoard(db,{legacyNote='',agents=null,resolveTarget=(_project)=>null,connected=false,autoRelease=()=>false,repository='example/workbench',consoleBinding=''}={}){
  const catalog=projectCatalog(db,repository,legacyNote)
  const store=tickets(db,catalog)
  const topology=topologyStore(db,catalog)
- const projectOf=item=>item?.projectKey??consoleKey
- db.run('CREATE TABLE IF NOT EXISTS events(id TEXT, version INTEGER, data TEXT NOT NULL, PRIMARY KEY(id, version))')
- const history=db.query('SELECT data FROM events WHERE id=? ORDER BY version DESC LIMIT 50')
- const log=id=>history.all(id).map(row=>JSON.parse(row.data))
- function current(id){
-  const event=log(id)[0]
-  if(event)return {priority:'待定',milestone:'待排期',note:'',owner:'',run:'',progress:'',...event}
-  const extra=store.get(id)?.extra
-  const key=extra?.projectKey
-  const revision=Number(extra?.projectVersion)
-  const project=key&&(Number.isSafeInteger(revision)&&revision>0&&catalog.get(key,revision)||catalog.get(key))
-  return {version:0,priority:'待定',milestone:'待排期',stage:'待评估',note:'',owner:'',run:'',progress:'',
-   ...(key?{projectKey:key,projectVersion:project?.version}:{})}
- }
- function requirement(id){
-  const item=store.get(id)
-  if(item?.kind!=='requirement')return null
-  return {...current(id),title:item.title||item.message.slice(0,80)}
- }
+ const events=boardEvents(db,store,catalog,consoleBinding)
+ const {current,requirement,writeEvent}=events
+ const list=boardQuery({db,store,catalog,agents,resolveTarget,events})
  const json=(value,status=200)=>Response.json(value,{status})
  const error=(message,status=400)=>json({error:message},status)
- const stages=['待评估','已排期','开发中','待审批','待合并','待发布','待验收','已验收','暂缓','阻塞']
  db.run('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, attempt INTEGER, brief TEXT, state TEXT)')
  db.run('CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, attempt INTEGER, payload TEXT NOT NULL)')
  db.run('CREATE TABLE IF NOT EXISTS decisions(id TEXT, attempt INTEGER, change TEXT, stamp TEXT, PRIMARY KEY(id,attempt,change))')
@@ -91,36 +76,6 @@ export function createBoard(db,{legacyNote='',agents=null,resolveTarget=(_projec
    return
   }
  })
- // Read the latest receipt for each run, even when it predates the 50 visible events.
- const runHistory=db.query(`SELECT json_extract(data,'$.run') AS run,
-  json_extract(data,'$.usage') AS usage,json_extract(data,'$.job.tokens') AS tokens,
-  json_extract(data,'$.job.attempt') AS attempt,json_extract(data,'$.job.pr') AS pr,max(version)
-  FROM events WHERE id=? AND (json_extract(data,'$.run') GLOB 'run-[0-9]*' OR json_extract(data,'$.run') GLOB 'local-*')
-  GROUP BY json_extract(data,'$.run') ORDER BY max(version) DESC`)
- function list(){
-  const items=store.list().map(({id,title,messagePreview,kind,createdAt})=>{
-   const extra=store.get(id)?.extra
-   const labels=[extra?.capability,extra?.revision].filter(x=>typeof x==='string').join(' · ').slice(0,90)
-   const c=current(id)
-   const dependencies=c.dependencies||[]
-   const unmet=blockers(c,requirement)
-   const capability=typeof extra?.capability==='string'?extra.capability.slice(0,64):''
-   const history=log(id).map(({result,...event})=>event)
-   const runs=runHistory.all(id).map(({run,attempt,pr,tokens,usage})=>{
-    const detail=usage&&JSON.parse(usage)
-    return {run,attempt,pr,tokens,...(detail?.run===run?detail:{})}
-   })
-   return {id,title,messagePreview,kind,createdAt,labels,capability,...c,dependencies,blockers:unmet,history,runs}
-  })
-  const projects=catalog.list().map(p=>({...p,delivery:resolveTarget(p)?.delivery}))
-  const versions=new Map()
-  for(const item of items){
-   if(!item.projectVersion)continue
-   const key=item.projectKey+'@'+item.projectVersion
-   if(!versions.has(key))versions.set(key,catalog.get(item.projectKey,item.projectVersion))
-  }
-  return json({items,stages,projects,...(agents?{agents:agents.summaries()}:{}),designs:[...versions.values()],total:items.length,milestones:milestones(items)})
- }
  function projectBrief(item,prev,mode){
   const brief=[item.title,item.message,prev.note].filter(Boolean).join('\n')
   if(mode!=='development'||!prev.projectVersion)return brief
@@ -343,15 +298,6 @@ export function createBoard(db,{legacyNote='',agents=null,resolveTarget=(_projec
   writeEvent(id,next,reply)
   return json(next)
  }
- function writeEvent(id,next,reply){
-  if(consoleBinding&&projectOf(next)===consoleKey&&next.job&&!next.job.binding){
-   const prior=current(id).job
-   next.job.binding=prior?.attempt===next.job.attempt?prior.binding:consoleBinding
-  }
-  if(next.usage?.run!==next.run)delete next.usage
-  store.append(id,'status/'+next.version,next.by,reply)
-  db.run('INSERT INTO events VALUES(?,?,?)',[id,next.version,JSON.stringify(next)])
- }
  function rollout(input){
   if(input.action==='poll'){
    publisher={digest:input.digest,at:Date.now()}
@@ -396,7 +342,7 @@ export function createBoard(db,{legacyNote='',agents=null,resolveTarget=(_projec
     try{return json(goals.control(await req.json()))}
     catch(e){return error(e.message,409)}
    }
-   if(p==='/board'&&method==='GET')return list()
+   if(p==='/board'&&method==='GET')return json(list())
    const review=p.match(/^\/review\/(fb_[a-z0-9_]+)$/)
    if(review&&method==='GET'){
     const id=review[1],job=current(id).job
