@@ -1,0 +1,22 @@
+{
+  "inbox": {
+    "origin": "http://127.0.0.1:18174",
+    "worker": "127.0.0.1",
+    "publisher": "127.0.0.2"
+  },
+  "oneDev": {
+    "origin": "https://code.example.org",
+    "credential": "onedev",
+    "repo": "team/workbench",
+    "projectId": 101,
+    "branch": "main",
+    "ci": "console-check"
+  },
+  "loopforge": {
+    "origin": "http://127.0.0.1:28090",
+    "credential": "lf",
+    "project": "workbench",
+    "agyProject": "workbench-agy",
+    "agyRunner": "workbench-runner"
+  }
+}

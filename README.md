@@ -1,0 +1,53 @@
+<p align="center"><img src="assets/mark.svg" width="64" alt="uwork4"></p>
+
+# uwork4
+
+**English** · [简体中文](README.zh-CN.md)　|　[Quick start](#quick-start) · [Guide](GUIDE.md) · [Release notes](CHANGELOG.md)
+
+A local workbench for software projects. Turn a request into a versioned design, hand it to a coding agent, and check the result against the criteria you wrote.
+
+[![MIT license](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
+![Platforms](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
+[![Release](https://img.shields.io/badge/release-1.0.0-087961)](CHANGELOG.md)
+
+[Website](https://uwork.tech/) · [Agent guide](https://uwork.tech/api/v1/agent?lang=en) · [Download](https://uwork.tech/#start)
+
+![Atlas sample project with milestones, owners and work orders at different stages](assets/workbench-en.png)
+
+## Quick start
+
+Extract the source archive. On macOS, double-click **start.command**. On Linux, run this from the extracted directory:
+
+```sh
+./start.command
+```
+
+Open [127.0.0.1:18175](http://127.0.0.1:18175/). The workbench follows your browser language. Use the top-right menu to switch languages. You can try it without a model key, Git account or database server.
+
+The launcher uses a running local Docker engine with Compose, otherwise Bun. If needed, it downloads and verifies Bun 1.4.5 using curl, tar and OpenSSL. The first download needs internet access.
+
+## Try a work order
+
+1. Choose **New project**. Enter ID `atlas`, name `Atlas`, repository `demo/atlas` and target `v1.2`. Choose **Create project**. The repository is a label; nothing is cloned.
+2. With Atlas selected, choose **New request**. Enter “Offline trails” and “Keep saved trails available offline”, then **Submit request**.
+3. Set **Stage** to **Scheduled**. Enter “A saved trail opens in airplane mode” in the progress field and choose **Save progress**. Expand the order to **Export task JSON**.
+4. After delivery, save as **Ready for acceptance**. Check the trail, record the result and save as **Accepted**. The milestone count updates.
+
+## What stays connected
+
+- **Designs and diagrams.** Each order references a specific design revision. Current and target architecture share component data with the deployment view. Export to draw.io or attach an SVG snapshot.
+- **Knowledge and agents.** Browse a read-only Markdown directory, link to Obsidian, and pin a version of a prompt with Git references for Skills and MCP tools.
+- **Delivery and cost.** Import a receipt manually or dispatch from the CLI. Check review commits on GitHub, GitLab or OneDev. Compare reported tokens, time and tool calls by project or agent. Missing metrics are not zero.
+
+## Development and safety
+
+With Bun 1.4.5 installed, run directly from source. No package installation or build step is required.
+
+```sh
+bun run test
+bun start
+```
+
+Local mode has **no login**. Use it on a trusted single-user machine. Stop with Ctrl+C or `docker compose down` from the original directory. Back up the entire `~/.uwork4` directory while stopped before upgrading. The [guide](GUIDE.md) covers custom paths, optional workflow integrations and the separate private API configuration.
+
+[Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](DEPENDENCIES.md) · [MIT license](LICENSE)

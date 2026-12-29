@@ -1,0 +1,8 @@
+#notes{display:grid;grid-template-columns:minmax(210px,27%) minmax(0,1fr);gap:24px;overflow-wrap:anywhere}
+#notes aside div{max-height:60vh;overflow:auto}
+#notes input{display:block;width:100%;margin:8px 0;padding:9px;border-radius:8px;border:1px solid var(--border)}
+#notes small{display:block;margin:10px 0}
+#notes aside a{display:block;padding:8px;border-radius:7px;color:var(--ink)}
+#notes aside a[aria-current],#notes aside a:hover{color:var(--blue);background:#edf2ff}
+#notes pre{font:inherit;line-height:1.9;margin:0;white-space:pre-wrap;max-height:65vh;overflow:auto}
+@media(max-width:720px){#notes{grid-template-columns:minmax(0,1fr)}#notes aside div{max-height:20vh}}

@@ -1,0 +1,11 @@
+{
+  "name": "uwork4-local",
+  "packageManager": "bun@1.4.5",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "bun local.ts",
+    "test": "bun test ./inbox/*.test.ts ./forge.test.mjs ./onedev.test.mjs ./language.test.mjs"
+  }
+}

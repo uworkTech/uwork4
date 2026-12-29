@@ -1,0 +1,36 @@
+# Release notes
+
+## 1.0.0
+
+First stable release of the MIT-licensed local workbench for macOS and Linux.
+
+- Start via `./start.command` and work in English or Simplified Chinese.
+- Link orders to versioned designs, architecture diagrams, Markdown notes and Agent definitions.
+- Export a task, import a receipt and check the delivery against acceptance criteria. Reported usage is available by project and Agent version.
+- See the [Agent guide](https://uwork.tech/api/v1/agent?lang=en) for sample JSON and a reusable Skill.
+
+The application code is unchanged from 0.1.0-rc.4. Local mode is for one trusted user, with no login. Stop the service and back up the entire workspace before upgrading. External integrations are optional; the LoopForge adapter remains experimental.
+
+## 0.1.0-rc.4
+
+- Keep the sample site configuration in fresh Git checkouts. Private site settings remain ignored. Release builds now fail if Git would omit a packaged file.
+
+## 0.1.0-rc.3
+
+- English and Simplified Chinese workbench, matching guides and screenshots.
+- Shared startup for the local workbench and an optional authenticated site API.
+- Optional OneDev checks and LoopForge dispatch recovery. MySQL site connections verify the server identity.
+
+## 0.1.0-rc.2
+
+- One launcher for the same workbench, health checks, automatic runtime setup and a persistent workspace.
+
+## 0.1.0-rc.1
+
+- Local project and design revisions, work orders, conversations, attachments and architecture diagrams.
+- Optional read-only Markdown directory and Obsidian links.
+- Immutable Agent definitions with Git-pinned Skill and MCP references.
+- Manual handover, local execution and an experimental LoopForge adapter. Git review-head verification for GitHub, GitLab and OneDev.
+- Delivery observations by project and Agent revision with a filtered JSON export.
+
+The workbench is a single-user application. It has no automatic merge, publishing or model training. Before upgrading a preview workspace, stop the server and back up the data directory. Keep the prior software and data together for recovery.
