@@ -1,5 +1,15 @@
 # Release notes
 
+## 1.2.0 · Gitea — 2026-12-30
+
+- Browse configured Gitea repositories in Setup and inspect remote HEAD or pull requests from the CLI.
+- Support HTTPS subpaths and custom SSH ports. Verify the exact pull request commit before recording delivery.
+- Keep existing GitHub, GitLab and OneDev bindings. Gitea is optional and uses your existing Git credentials.
+
+- 在接入页浏览已配置的 Gitea 仓库，命令行可回读默认分支和 PR。
+- 支持 HTTPS 子路径与自定义 SSH 端口，登记交付前核对 PR 的完整提交号。
+- 保留 GitHub、GitLab、OneDev 适配，未配置 Gitea 时无需改动。
+
 ## 1.1.0 · Bootstrap — 2026-12-29
 
 - Inspect Git snapshots, create a reviewable project and graph, export the first order and diagnose configuration locally.

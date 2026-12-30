@@ -1,6 +1,6 @@
-# uwork4 Bootstrap · 1.1
+# uwork4 Bootstrap · 1.2
 
-Source: [uwork4 1.1.0](https://github.com/uworkTech/uwork4/releases/tag/v1.1.0). If not installed, verify the release archive against its SHA-256 file and extract it to a **new** directory outside the target project. Review the launcher before installation. Never replace an existing checkout.
+Source: [uwork4 1.2.0](https://github.com/uworkTech/uwork4/releases/tag/v1.2.0). If not installed, verify the release archive against its SHA-256 file and extract it to a **new** directory outside the target project. Review the launcher before installation. Never replace an existing checkout.
 
 **给编程助手的一句话：** 请按 uwork4 的 docs/setup.md 将当前 Git 项目接入本机工作台。先预览，登记后回读第一张工单。不要上传代码、启动模型或代我验收。
 
@@ -11,7 +11,7 @@ Source: [uwork4 1.1.0](https://github.com/uworkTech/uwork4/releases/tag/v1.1.0).
 Use a trusted checkout of uworkTech/uwork4 (1.1 or later). From its root run
 `./start.command install --json`. A fresh machine needs Git, macOS or Linux, and either Bun or curl, tar and OpenSSL for the pinned Bun download. Use the returned absolute command path if ~/.local/bin is not on PATH. The installer does not change shell profiles or enable a login service.
 
-使用可信的 1.1 源码，在根目录执行 `./start.command install --json`。无需管理员权限。若找不到命令，请使用输出中的绝对路径。安装不修改 shell 配置，也不设置开机自启。
+使用可信的 1.1 或更新版本源码，在根目录执行 `./start.command install --json`。无需管理员权限。若找不到命令，请使用输出中的绝对路径。安装不修改 shell 配置，也不设置开机自启。
 
 ## 2. Preview / 预览
 

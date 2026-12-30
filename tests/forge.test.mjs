@@ -40,6 +40,10 @@ test('Gitea validates web prefix, transport and directory before invoking Git',(
   assert.throws(()=>forge({...binding,...change}))
  }
  const remote=forge(binding)
+ assert.equal(remote.inspect(undefined,()=>'').head,null)
+ assert.throws(()=>remote.inspect(5,()=>''))
+ assert.throws(()=>remote.verify(5,sha,()=>''))
+ assert.throws(()=>remote.inspect(undefined,()=>{throw Error('access denied')}))
  assert.equal(remote.inspect(undefined,(url,ref)=>{
   assert.equal(url,origin+'/team/app.git')
   return sha+'\t'+ref

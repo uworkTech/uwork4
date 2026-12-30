@@ -41,6 +41,8 @@ export function forge(binding){
  function inspect(number,read=readHead){
   const item=number===undefined?{provider,delivery:origin+'/'+repo,ref:'HEAD'}:review(number)
   const raw=read(git.href,item.ref)
+  // A reachable empty repository or an unset default branch has no HEAD.
+  if(number===undefined&&raw==='')return {...item,head:null}
   const head=raw.slice(0,40)
   if(!/^[a-f0-9]{40}$/.test(head)||raw!==head+'\t'+item.ref)throw Error('远端提交不匹配')
   return {...item,head}
@@ -50,7 +52,7 @@ export function forge(binding){
 
 function readHead(remote,ref){
  try{
-  return execFileSync('git',['-c','http.followRedirects=false','ls-remote','--exit-code',...(ref==='HEAD'?[]:['--refs']),remote,ref],{
+  return execFileSync('git',['-c','http.followRedirects=false','ls-remote',...(ref==='HEAD'?[]:['--exit-code','--refs']),remote,ref],{
    timeout:30000,maxBuffer:8192,encoding:'utf8',stdio:['ignore','pipe','pipe'],
    env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_ALLOW_PROTOCOL:'ssh:https'}
   }).trimEnd()

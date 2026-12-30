@@ -34,7 +34,7 @@ async function showBootstrap(root) {
           <p>${t('已接入表示首单已建，不代表已运行模型或验收通过。','Connected means an order exists, not that an agent ran or the work was accepted.')}</p>
         </section>
         <aside class="boot-guide">
-          <small>BOOTSTRAP / 1.1</small>
+          <small>BOOTSTRAP / 1.2</small>
           <h2>${t('接入一个 Git 项目','Connect a Git project')}</h2>
           <p>${t('在 uwork4 源码目录运行 ./start.command install。然后进入要接入的项目，在终端逐行执行：','Run ./start.command install in the uwork4 source folder. In the target checkout, run each line below:')}</p>
           <pre>${command}</pre>
