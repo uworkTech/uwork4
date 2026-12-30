@@ -1,18 +1,19 @@
 import type { Database } from 'bun:sqlite'
 
+import {createJournal} from '../storage/journal'
+
 type Row = { binding: string; candidate: string | null }
 
 // A task can be claimed once. Only the original configuration may resume it.
-export function dispatchJournal(db: Database, ref: string, binding: string) {
-  db.run(`CREATE TABLE IF NOT EXISTS local_dispatches(
-    ref TEXT PRIMARY KEY, binding TEXT NOT NULL, candidate TEXT, created TEXT NOT NULL)`)
-
+export function dispatchJournal(db: Database, ref: string, binding: string, checkpoint?:()=>void) {
+  createJournal(db)
   function claim() {
     const { changes } = db.run(
       'INSERT OR IGNORE INTO local_dispatches VALUES (?,?,NULL,?)',
       [ref, binding, new Date().toISOString()]
     )
     if (!changes) throw Error('该版本已派发，请用 resume 核对已有结果')
+    checkpoint?.()
   }
 
   function resume() {
@@ -31,6 +32,7 @@ export function dispatchJournal(db: Database, ref: string, binding: string) {
       [JSON.stringify(value), ref, binding, expected === null ? null : JSON.stringify(expected)]
     )
     if (changes !== 1) throw Error('运行绑定已变化，请刷新后核对')
+    checkpoint?.()
   }
 
   return { claim, resume, record }

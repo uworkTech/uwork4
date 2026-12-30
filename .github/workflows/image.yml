@@ -1,0 +1,70 @@
+name: Self-hosted image
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+env:
+  IMAGE: ghcr.io/uworktech/uwork4
+  UWORK_IMAGE: uwork4:smoke
+  COMPOSE_PROJECT_NAME: uw13smoke
+  PORT: '39175'
+  GITEA_PORT: '39030'
+jobs:
+  verify:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and verify the actual image
+        run: |
+          test -f Dockerfile
+          docker build --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label org.opencontainers.image.revision="$GITHUB_SHA" -t "$UWORK_IMAGE" .
+          docker run --rm --entrypoint bun -v "$PWD:/test:ro" -w /test "$UWORK_IMAGE" run test
+          docker compose up -d --wait --wait-timeout 180
+          node tests/stack-smoke.mjs --dispatch
+          docker compose down
+          docker compose up -d --wait --wait-timeout 180
+          node tests/stack-smoke.mjs --resume --verified
+      - name: Push tested platform
+        if: github.event_name == 'push' && github.repository == 'uworkTech/uwork4'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          grep -Fq "ghcr.io/uworktech/uwork4:$version}" compose.yaml
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          ref="$IMAGE:$GITHUB_RUN_ID-${{ matrix.arch }}"
+          docker tag "$UWORK_IMAGE" "$ref"
+          docker push "$ref"
+      - name: Remove disposable test volumes
+        if: always()
+        run: docker compose down -v
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.repository == 'uworkTech/uwork4'
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - name: Publish multi-platform index
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_RUN_ID-amd64" "$IMAGE:$GITHUB_RUN_ID-arm64"
+          docker buildx imagetools inspect "$IMAGE:${GITHUB_REF_NAME#v}"

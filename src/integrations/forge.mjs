@@ -9,11 +9,12 @@ const formats={
 }
 
 // Only the locally configured host and repository are used to construct Git requests.
-export function forge(binding){
+export function forge(binding,bundledRead){
  const {provider,origin,repo,remote}=binding
  if(typeof provider!=='string'||!Object.hasOwn(formats,provider))throw Error('未知代码托管平台')
  const gitea=provider==='gitea'
- const web=gitea?giteaRoot(origin):new URL(origin)
+ const bundled=gitea&&binding.bundled===true&&bundledRead&&/^http:\/\/localhost:\d+$/.test(origin)&&!remote
+ const web=bundled?new URL(origin):gitea?giteaRoot(origin):new URL(origin)
  if(gitea)giteaRepo(repo)
  if(!gitea&&(web.origin!==origin||web.protocol!=='https:'&&!(provider==='onedev'&&web.protocol==='http:')))
   throw Error('请配置托管站点根地址')
@@ -22,7 +23,7 @@ export function forge(binding){
   throw Error('仓库路径无效')
  const git=new URL(remote||origin+'/'+repo+'.git')
  const prefix=gitea&&git.protocol==='https:'?web.pathname.replace(/\/$/,''):''
- if(!['ssh:','https:'].includes(git.protocol)||git.hostname!==web.hostname||
+ if(!bundled&&!['ssh:','https:'].includes(git.protocol)||git.hostname!==web.hostname||
     (gitea&&git.protocol==='https:'&&git.origin!==web.origin)||
     git.pathname.replace(/\.git$/,'')!==prefix+'/'+repo||git.password||git.search||git.hash||
     (git.username&&git.protocol!=='ssh:'))throw Error('Git 地址与项目不一致，请使用同站点 SSH 或 HTTPS')
@@ -35,7 +36,7 @@ export function forge(binding){
  function verify(number,head,read=readHead){
   const item=review(number)
   if(typeof head!=='string'||!/^[a-f0-9]{40}$/.test(head))throw Error('需要完整提交号')
-  if(read(git.href,item.ref)!==head+'\t'+item.ref)throw Error('远端提交不匹配，未登记交付')
+  if((bundled?bundledRead(repo,item.ref):read(git.href,item.ref))!==head+'\t'+item.ref)throw Error('远端提交不匹配，未登记交付')
   return {...item,head,checkedAt:new Date().toISOString()}
  }
  function inspect(number,read=readHead){

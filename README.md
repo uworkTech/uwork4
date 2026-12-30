@@ -19,6 +19,8 @@ A local workbench for software projects. Turn a request into a versioned design,
 
 ## Quick start
 
+**1.3.0 self-hosting preview**: run `sh ops/start.sh` from the checkout. One Compose file starts the workbench, MySQL and Gitea with generated credentials. Direct models and existing LoopForge workflows are optional. See [Docker installation and recovery](docs/HOSTING.md).
+
 **Connect an existing Git project:** Extract the [1.2.0 archive](https://github.com/uworkTech/uwork4/releases/tag/v1.2.0) and run `./start.command install` once in the extracted folder. In your project's Git checkout, preview with `uwork4 inspect --markdown`, then run `uwork4 init`, `uwork4 doctor` and `uwork4 start`. Review the first order in [Setup](http://127.0.0.1:18175/#setup). See the [Agent setup guide](docs/setup.md) for options.
 
 **Upgrading from 1.0?** Stop the previous service, back up your workspace and extract 1.2.0 into a new folder. Keep the same data directory. The 1.0 launcher does not have an upgrade command.
@@ -65,6 +67,6 @@ bun run test
 bun start
 ```
 
-Local mode has **no login**. Use it on a trusted single-user machine. Stop with Ctrl+C or `docker compose down` from the original directory. Back up the entire `~/.uwork4` directory while stopped before upgrading. The [guide](docs/GUIDE.md) covers custom paths, optional workflow integrations and the separate private API configuration.
+Local mode has **no login**. Use it on a trusted single-user machine. Stop with Ctrl+C or `docker compose --project-directory . -f src/bootstrap/compose.local.yaml down` from the original directory. Back up the entire `~/.uwork4` directory while stopped before upgrading. The [guide](docs/GUIDE.md) covers custom paths, optional workflow integrations and the separate private API configuration.
 
 [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependencies](docs/DEPENDENCIES.md) · [MIT license](LICENSE)

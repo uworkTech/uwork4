@@ -1,30 +1,115 @@
-name: uwork4
+name: uwork4-stack
+x-image: &image "${UWORK_IMAGE:-ghcr.io/uworktech/uwork4:1.3.0}"
 services:
-  workbench:
-    image: oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18
-    working_dir: /app
-    entrypoint: ["bun", "local.ts"]
-    user: "${UWORK_UID:-1000}:${UWORK_GID:-1000}"
+  setup:
+    image: *image
+    command: ["src/hosted/setup.ts"]
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - workspace:/data
+      - mysql-init:/mysql-init
+      - binding:/binding
+    security_opt: ["no-new-privileges:true"]
+  mysql:
+    image: mysql:8.4@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    command: ["--ssl-ca=/mysql-init/ca.crt","--ssl-cert=/mysql-init/server.crt","--ssl-key=/mysql-init/server.key","--require-secure-transport=ON"]
     environment:
-      UWORK_MODE: "${UWORK_MODE-local}"
+      MYSQL_DATABASE: uwork4
+      MYSQL_USER: uwork4
+      MYSQL_ROOT_PASSWORD_FILE: /mysql-init/root
+      MYSQL_PASSWORD_FILE: /mysql-init/password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - mysql-init:/mysql-init:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin","--protocol=tcp","-h127.0.0.1","ping","--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+    restart: unless-stopped
+  gitea:
+    image: docker.gitea.com/gitea:1.27.3-rootless@sha256:1c17ecaead42eb3b5391553d8708103a4beb0e86edf5b9ebc1eb269c318845f2
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__security__SECRET_KEY_URI: file:/var/lib/gitea/uwork-secret
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__service__REQUIRE_SIGNIN_VIEW: "true"
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__server__ROOT_URL: "http://localhost:${GITEA_PORT:-13000}/"
+      GITEA__actions__ENABLED: "false"
+      GITEA__repository__DEFAULT_PRIVATE: "private"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        if [ ! -s /var/lib/gitea/uwork-secret ]; then
+          test ! -s /binding/token
+          head -c 48 /dev/urandom | base64 > /var/lib/gitea/uwork-secret
+        fi
+        if [ ! -s /binding/token ]; then
+          gitea migrate
+          if [ ! -s /var/lib/gitea/initial-password ]; then
+            head -c 32 /dev/urandom | base64 > /var/lib/gitea/initial-password
+            gitea admin user create --admin --username uwork --email admin@example.invalid --must-change-password=false --password "$$(cat /var/lib/gitea/initial-password)" >/dev/null
+          fi
+          gitea admin user generate-access-token --username uwork --token-name uwork-catalog --scopes read:repository,read:user --raw > /binding/key.tmp
+          grep -Eq '^[0-9a-f]{40}$$' /binding/key.tmp
+          mv /binding/key.tmp /binding/token
+        fi
+        exec gitea web
+    ports:
+      - "127.0.0.1:${GITEA_PORT:-13000}:3000"
+    volumes:
+      - git-data:/var/lib/gitea
+      - git-config:/etc/gitea
+      - binding:/binding
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","wget","-q","--spider","http://127.0.0.1:3000/api/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+  workbench:
+    image: *image
+    environment:
+      UWORK_MODE: hosted
+      UWORK_LOOPFORGE_ORIGIN: "${UWORK_LOOPFORGE_ORIGIN:-}"
+      UWORK_MODEL_ORIGIN: "${UWORK_MODEL_ORIGIN:-}"
+      PORT: "${PORT:-18175}"
+      UWORK_GITEA_PORT: "${GITEA_PORT:-13000}"
+      HOME: /tmp
       UWORK_CONTAINER: "1"
       UWORK_DATA: /data
-      PORT: "${PORT:-18175}"
-      HOME: /tmp
+    depends_on:
+      mysql: {condition: service_healthy}
+      gitea: {condition: service_healthy}
     ports:
       - "127.0.0.1:${PORT:-18175}:${PORT:-18175}"
     volumes:
-      - .:/app:ro
-      - ${UWORK_DATA:-${HOME}/.uwork4}:/data
+      - workspace:/data
+      - binding:/binding:ro
     read_only: true
-    tmpfs:
-      - /tmp
+    tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "bun", "-e", "if(!(await fetch('http://127.0.0.1:'+process.env.PORT+'/health')).ok)process.exit(1)"]
+      test: ["CMD","bun","-e","if(!(await fetch('http://127.0.0.1:'+process.env.PORT+'/health')).ok)process.exit(1)"]
       interval: 10s
-      timeout: 4s
-      retries: 5
-      start_period: 4s
+      timeout: 5s
+      retries: 12
+volumes:
+  workspace:
+  mysql-init:
+  mysql-data:
+  git-data:
+  git-config:
+  binding:

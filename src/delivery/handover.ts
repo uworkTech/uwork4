@@ -25,7 +25,8 @@ export function handover({input,agent,ticket,state,design,blocked,writeEvent,ver
  if(agent&&r.agentDigest!==agent.digest)throw Error('回执未确认指定的 Agent 定义指纹')
  const profile=text(r.agent,100),revision=text(r.agentVersion,100),summary=text(r.summary,1500)
  const url=new URL(text(r.delivery,500))
- if((url.protocol!=='https:'&&!(verified?.provider==='onedev'&&url.protocol==='http:'))||url.password||url.username||url.search||url.hash)
+ const bundled=verified?.provider==='gitea'&&url.protocol==='http:'&&url.hostname==='localhost'&&url.port
+ if((url.protocol!=='https:'&&!bundled&&!(verified?.provider==='onedev'&&url.protocol==='http:'))||url.password||url.username||url.search||url.hash)
   throw Error('交付地址需为不含账号、查询参数或片段的 HTTPS 链接')
  if(verified&&verified.delivery!==url.href)throw Error('交付地址与核对结果不一致')
  const run='local-'+ref

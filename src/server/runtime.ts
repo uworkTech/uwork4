@@ -5,6 +5,9 @@ import {isIPv4} from 'node:net'
 import {isAbsolute,join} from 'node:path'
 import {agentCatalog} from '../workspace/agents'
 import {createBoard} from '../board'
+import {initializeHosted} from '../storage/hosted'
+import {createJournal} from '../storage/journal'
+import {sessions} from '../hosted/session'
 import {mysqlStore} from '../storage/mysql-store'
 import {boundTarget,loadTargets} from '../config/project-execution.mjs'
 import {loadSite} from '../config/site-config.mjs'
@@ -20,9 +23,9 @@ type Runtime={
 const noPrivileges={workerAccess:false,publisherAccess:false}
 function authorize(config:Runtime,req:Request,server):Access|null{
  if(config.browser){
-  const host='127.0.0.1:'+server.port,origin=req.headers.get('origin')
-  if(req.headers.get('host')!==host||(origin!==null&&origin!=='http://'+host)||
-     (req.method==='POST'&&!origin)||
+  const host=req.headers.get('host'),origin=req.headers.get('origin')
+  if((host!=='127.0.0.1:'+server.port&&!(config.store==='mysql'&&host==='localhost:'+server.port))||(origin!==null&&origin!=='http://'+host)||
+     (!['GET','POST'].includes(req.method)||req.method==='POST'&&!origin)||
      (!['same-origin','none',null].includes(req.headers.get('sec-fetch-site'))&&new URL(req.url).pathname!=='/'))return null
   return noPrivileges
  }
@@ -42,11 +45,18 @@ function serve(config:Runtime){
  const conflicts=browser?['inbox.db','projects.sqlite','agents.sqlite']:['inbox.db','workbench.sqlite']
  if(store==='mysql')conflicts.push('projects.sqlite')
  if(conflicts.some(file=>existsSync(join(dir,file))))throw Error('工作区布局冲突，请使用独立目录并先完成离线迁移')
+ if(store==='sqlite'&&existsSync(join(dir,'initialized')))throw Error('Hosted workspace cannot be opened in SQLite mode')
  const targets=site?loadTargets(site,env.UWORK_EXECUTION_FILE||''):new Map()
  const credentials=env.CREDENTIALS_DIRECTORY
  if(store==='mysql'&&(!credentials||!isAbsolute(credentials)||
     !existsSync(join(credentials,'mysql.json'))))throw Error('缺少 MySQL 凭据')
  mkdirSync(dir,{recursive:true,mode:0o700})
+ const hosted=!!browser&&store==='mysql'
+ const authorizeSession=hosted?sessions(dir,port):null
+ if(hosted){
+  if(existsSync(join(dir,'workbench.sqlite')))throw Error('Use a separate hosted workspace')
+  initializeHosted(credentials!)
+ }
  const mysql=store==='mysql'?mysqlStore(credentials!):null
  const db=mysql?.project??new Database(join(dir,browser?'workbench.sqlite':'projects.sqlite'),{create:true})
  let catalog:Database|undefined
@@ -61,13 +71,30 @@ function serve(config:Runtime){
    autoRelease:()=>!!site&&env.CONSOLE_AUTO_RELEASE==='1',
    resolveTarget:p=>boundTarget(targets,p)
   })
+  if(hosted)createJournal(db)
   mysql?.load()
   const server=Bun.serve({
    hostname:host,port,maxRequestBodySize:(browser?4:10)*1024*1024,
    async fetch(req,listener){
     const access=authorize(config,req,listener)
     if(!access)return Response.json({error:'Forbidden'},{status:403})
-    const run=()=>browser?browser(req,db,handle):handle(req,access)
+    if(authorizeSession){
+     const path=new URL(req.url).pathname
+     // Cookies are not scoped to a port. Keep the workbench on the IP
+     // literal and bundled Gitea on localhost, even when opened via localhost.
+     if(req.headers.get('host')==='localhost:'+port)
+       return req.method==='GET'?Response.redirect('http://127.0.0.1:'+port+'/',303):new Response('Forbidden',{status:403})
+     if(path!=='/health'){
+      const response=await authorizeSession(req)
+      if(response)return response
+     }
+     if(!path.startsWith('/inbox/')&&!['/bootstrap','/health','/observations'].includes(path))
+       return browser!(req,db,handle)
+    }
+    const run=async()=>{
+      if(hosted)mysql!.refresh()
+      return browser?browser(req,db,handle):handle(req,access)
+    }
     return mysql?mysql.serve(run):run()
    },
    error(){return Response.json({error:'请求未完成，请检查工作区和输入'},{status:500})}
@@ -78,6 +105,11 @@ function serve(config:Runtime){
 
 export function browserServer(dir:string,port:number,container:boolean,browser:Browser){
  return serve({dir,host:container?'0.0.0.0':'127.0.0.1',port,store:'sqlite',browser,env:{}})
+}
+
+export function hostedServer(dir:string,port:number,browser:Browser){
+ if(!port)throw Error('Hosted port required')
+ return serve({dir,host:'0.0.0.0',port,store:'mysql',browser,env:{CREDENTIALS_DIRECTORY:dir}})
 }
 
 export function siteServer(env:Env,preview=false){

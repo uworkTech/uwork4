@@ -11,7 +11,7 @@ import {checkTools} from './tools'
 
 const digest=value=>createHash('sha256').update(value).digest('hex')
 
-export async function dispatch(db:Database,bindings,action:string,id:string,version:number,readHead?,recoveryId?:string){
+export async function dispatch(db:Database,bindings,action:string,id:string,version:number,readHead?,recoveryId?:string,checkpoint?:()=>void,bundledRead?){
  if(!['plan','run','resume'].includes(action)||!/^fb_[a-z0-9_]+$/.test(id)||!Number.isSafeInteger(version)||version<1)
   throw Error('用法 bun dispatch.ts plan|run|resume 工单ID 工单版本')
  const handle=createBoard(db,{agents:agentCatalog(db)})
@@ -26,7 +26,7 @@ export async function dispatch(db:Database,bindings,action:string,id:string,vers
  const {key,repo}=task.design
  const config=bindings?.[key]
  if(!config||config.repo!==repo)throw Error('项目尚未绑定执行器或仓库不匹配')
- const remote=forge(config)
+ const remote=forge(config,bundledRead)
  const check=Object.hasOwn(config,'oneDevCheck')?oneDevCheck(config):null
  const {agent:assigned}=task
  const selected=assigned?config.executors?.[assigned.executor]:config.executor
@@ -40,7 +40,7 @@ export async function dispatch(db:Database,bindings,action:string,id:string,vers
  const ref=task.ref,binding=digest(JSON.stringify(config))
  if(action==='plan')return {id,version,project:key,designVersion:task.design.version,repo,provider:config.provider,ref,adapter:workflow?'loopforge':'stdio',
   ...(assigned?{agentRef:assigned.key+'@'+assigned.version,agentDigest:assigned.digest,executor:assigned.executor,tools:assigned.tools}:{})}
- const journal=dispatchJournal(db,ref,binding)
+ const journal=dispatchJournal(db,ref,binding,checkpoint)
  let candidate,runId,recovering=false
  if(action==='run'){
   journal.claim()

@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.3.0 · Self-hosting (unreleased)
+
+- Run the authenticated workbench, MySQL and rootless Gitea with one Compose file.
+- Configure a direct Chat Completions endpoint for drafting or verify an existing LoopForge workflow independently.
+- Verify bundled Gitea PRs during CLI dispatch and persist the journal and usage in MySQL.
+- Keep the existing SQLite launcher separate. See [hosting](docs/HOSTING.md) for credentials and offline restores.
+
 ## 1.2.0 · Gitea — 2026-12-30
 
 - Browse configured Gitea repositories in Setup and inspect remote HEAD or pull requests from the CLI.

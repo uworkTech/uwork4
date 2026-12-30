@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!src/
+!src/**
+!web/
+!web/**
+!LICENSE
+!package.json
+!local.ts
+!dispatch.ts
+**/.env*
+**/__pycache__/
+**/*.pem
+**/*.key

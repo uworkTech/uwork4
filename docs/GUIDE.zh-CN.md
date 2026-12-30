@@ -6,7 +6,7 @@
 
 解压后，Mac 双击 **start.command**，Linux 在目录里运行 `./start.command`。打开 http://127.0.0.1:18175/ 。首次启动不需要填写配置、选择组件或连接模型。工作区默认保存在 `~/.uwork4`，升级时先停止原服务，再从新目录启动。备份时停服复制整个工作区。
 
-启动器检测本机正在运行的 Docker Compose 并自动启动一个工作台容器。否则使用本机 Bun。缺少 Bun 时会下载并校验 1.4.5 到用户缓存，支持 macOS、常规 Linux 的 x64 和 ARM64，需要 curl、tar 和 openssl。首次下载需要网络。原生进程保留终端，按 Ctrl+C 停止。容器在后台运行，在原目录使用 `docker compose down` 停止。
+启动器检测本机正在运行的 Docker Compose 并自动启动一个工作台容器。否则使用本机 Bun。缺少 Bun 时会下载并校验 1.4.5 到用户缓存，支持 macOS、常规 Linux 的 x64 和 ARM64，需要 curl、tar 和 openssl。首次下载需要网络。原生进程保留终端，按 Ctrl+C 停止。容器在后台运行，在原目录使用 `docker compose --project-directory . -f src/bootstrap/compose.local.yaml down` 停止。
 
 端口可用 PORT 设置，工作区可用 UWORK_DATA 指向绝对路径。仅限可信单用户设备。容器使用只读程序目录和可写 /data。知识库可以放在工作区 notes 子目录并在容器内配置 /data/notes。宿主机目录需要另行只读挂载。外部执行器和 Git 命令可从宿主机运行，共用同一工作区。需要手动调试时可用 `bun local.ts`。
 

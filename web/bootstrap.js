@@ -5,7 +5,7 @@ async function showBootstrap(root) {
   try {
     const response = await fetch('/bootstrap')
     if (!response.ok) throw Error()
-    const { projects, gitea } = await response.json()
+    const { projects, gitea, forgeUrl, unavailable } = await response.json()
     if (location.hash !== '#setup') return
     const command = 'uwork4 inspect --markdown\nuwork4 init --json\nuwork4 doctor'
     const cards = projects.map(item => `
@@ -28,13 +28,13 @@ async function showBootstrap(root) {
     root.innerHTML = heading(t('项目接入','Project setup')) + `
       <div class="boot-layout">
         <section>
-          <div class="boot-row"><h2>${t('已登记的仓库','Registered repositories')} · ${projects.length}</h2>
+          <div class="boot-row"><h2>${(selfHosted?t('接入记录','Onboarding records'):t('已登记的仓库','Registered repositories'))} · ${projects.length}</h2>
           <button id="boot-refresh">${t('刷新','Refresh')} ↻</button></div>
-          ${cards || '<p>'+t('暂无接入记录。先在终端预览仓库，再登记首单。','Preview your checkout in a terminal, then register your first order.')+'</p>'}
+          ${selfHosted&&!cards?'<p>'+t('进入项目与需求创建项目，或从已有 Gitea 仓库复制路径。','Create a project in Projects or copy an existing repository path.')+'</p>':cards || '<p>'+t('暂无接入记录。先在终端预览仓库，再登记首单。','Preview your checkout in a terminal, then register your first order.')+'</p>'}
           <p>${t('已接入表示首单已建，不代表已运行模型或验收通过。','Connected means an order exists, not that an agent ran or the work was accepted.')}</p>
         </section>
         <aside class="boot-guide">
-          <small>BOOTSTRAP / 1.2</small>
+          <small>BOOTSTRAP / 1.3</small>
           <h2>${t('接入一个 Git 项目','Connect a Git project')}</h2>
           <p>${t('在 uwork4 源码目录运行 ./start.command install。然后进入要接入的项目，在终端逐行执行：','Run ./start.command install in the uwork4 source folder. In the target checkout, run each line below:')}</p>
           <pre>${command}</pre>
@@ -43,9 +43,17 @@ async function showBootstrap(root) {
           <p>${t('最后运行诊断并刷新本页。密钥只在本机配置。','Run diagnostics and refresh this page. Keep secrets in local configuration.')}</p>
         </aside>
       </div>`
+    if(selfHosted){
+      const aside=root.querySelector('.boot-guide')
+      aside.innerHTML='<small>SELF-HOSTED / 1.3</small><h2>'+t('登记项目','Register a project')+'</h2>'+
+       '<p>'+t('在项目与需求中创建项目，填写对应的组织名/仓库名。这里只列出代码仓库，不自动授权或派发。','Create a project in Projects using its owner/repository. Listing repositories does not grant execution rights.')+'</p>'+
+       (forgeUrl?'<p><a target="_blank" rel="noreferrer" href="'+e(forgeUrl)+'">Gitea ↗</a></p>':'')+
+       (unavailable?'<p>'+t('仓库目录暂不可用','Repository catalog unavailable')+'</p>':'')+
+       '<p><a href="#connections">'+t('设置模型与 LoopForge','Configure model and LoopForge')+'</a></p>'
+    }
     mountGitea(root.querySelector('.boot-layout section'),gitea)
     root.querySelector('#boot-refresh').onclick = () => showBootstrap(root)
-    root.querySelector('#boot-copy').onclick = async event => {
+    if(!selfHosted)root.querySelector('#boot-copy').onclick = async event => {
       const button = event.currentTarget
       try {
         await navigator.clipboard.writeText(command)

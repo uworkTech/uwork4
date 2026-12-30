@@ -14,6 +14,11 @@ if (import.meta.main) {
   try {
     const file = settings(dir).dispatchFile || join(dir, 'dispatch.json')
     const bindings = JSON.parse(readFileSync(file, 'utf8'))
+    if(process.env.UWORK_MODE==='hosted'){
+      const {hostedDispatch}=await import('./src/hosted/dispatch')
+      console.log(JSON.stringify(await hostedDispatch(dir,bindings,action,id,Number(version),recoveryId)))
+      process.exit(0)
+    }
     guardWorkspace(dir)
     db = new Database(join(dir, 'workbench.sqlite'), { readwrite: true, create: false })
     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000')

@@ -1,0 +1,7 @@
+{
+  "trial": {
+    "repo": "uwork/trial",
+    "provider": "bundled-gitea",
+    "executor": { "type": "loopforge", "profile": "saved" }
+  }
+}

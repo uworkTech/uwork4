@@ -1,5 +1,7 @@
 // Only translate UI strings and protocol labels. Never rewrite arbitrary DOM text or user content.
 const englishLabels = {
+ "服务设置": "Connections",
+ "自托管 · MySQL · 手动验收": "Self-hosted · MySQL · Manual acceptance",
  "项目接入": "Setup",
  "当前与目标": "Current and target",
  "仅当前": "Current only",

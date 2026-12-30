@@ -19,6 +19,8 @@
 
 ## 快速开始
 
+**1.3.0 自托管预览**：在源码目录运行 `sh ops/start.sh`，用一份 Compose 启动工作台、MySQL 和 Gitea，自动生成管理员口令。模型直连和已有 LoopForge 可独立设置。参见 [Docker 部署与恢复](docs/HOSTING.md)。
+
 **接入已有 Git 项目**：解压 [1.2.0 源码包](https://github.com/uworkTech/uwork4/releases/tag/v1.2.0)，在解压目录运行一次 `./start.command install`。进入你的 Git 项目，先用 `uwork4 inspect --markdown` 预览，确认后依次执行 `uwork4 init`、`uwork4 doctor` 和 `uwork4 start`。打开[项目接入页](http://127.0.0.1:18175/#setup)核对首单。详见 [Agent 接入说明](docs/setup.md)。
 
 **从 1.0 升级**：先停止旧服务、备份工作区，再将 1.2.0 解压到新目录，沿用原数据目录。1.0 启动器没有升级命令。
@@ -65,6 +67,6 @@ bun run test
 bun start
 ```
 
-本地模式**没有登录验证**，仅限可信的单用户设备。按 Ctrl+C 停止本机进程，容器模式在原目录运行 `docker compose down`。升级前请停服备份整个 `~/.uwork4` 目录。自定义路径、可选工作流和独立私有接口的配置见[使用指南](docs/GUIDE.zh-CN.md)。
+本地模式**没有登录验证**，仅限可信的单用户设备。按 Ctrl+C 停止本机进程，容器模式在原目录运行 `docker compose --project-directory . -f src/bootstrap/compose.local.yaml down`。升级前请停服备份整个 `~/.uwork4` 目录。自定义路径、可选工作流和独立私有接口的配置见[使用指南](docs/GUIDE.zh-CN.md)。
 
 [安全说明](SECURITY.md) · [参与贡献](CONTRIBUTING.md) · [依赖声明](docs/DEPENDENCIES.md) · [MIT 许可证](LICENSE)

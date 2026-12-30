@@ -16,3 +16,8 @@ mysql.json
 *.env
 *.crt
 .uwork4/
+admin-password
+model.json
+loopforge.json
+compose.override.yaml
+*.tar.gz

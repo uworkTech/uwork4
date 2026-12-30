@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 const files = {
   '/': ['text/html', ['index.html']],
   '/style.css': ['text/css', ['style.css', 'deploy.css', 'inbox.css', 'knowledge.css', 'bootstrap.css']],
-  '/local.js': ['text/javascript', ['language.js', 'deploy.js', 'inbox.js', 'knowledge.js', 'gitea.js', 'bootstrap.js', 'app.js']]
+  '/local.js': ['text/javascript', ['language.js', 'deploy.js', 'inbox.js', 'knowledge.js', 'gitea.js', 'bootstrap.js', 'connections.js', 'app.js']]
 }
 
 function read(name) {

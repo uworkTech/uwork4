@@ -16,3 +16,7 @@
 Docker 可用时 Compose 使用固定摘要的 oven/bun 镜像，镜像由用户设备按需拉取。原生启动器使用系统 curl、OpenSSL 和 tar。
 
 发行检查覆盖清单中的源码、静态导入与服务端构建依赖。人工复核新增的复制代码、脚本、图标、字体和素材来源。若另行分发带运行时的可执行文件、容器或预装工具，按实际产物重新核对版本、许可证、通知和源码提供要求。
+
+### 1.3.0 自托管镜像
+
+与上面的纯源码包分开：工作台镜像以固定摘要 [oven/bun](https://hub.docker.com/r/oven/bun) 为基础，包含 Debian 发行的 Python 3、PyMySQL、Git、OpenSSH 客户端、OpenSSL 和 CA 证书及其系统依赖。各自许可与版权文件位于镜像 /usr/share/doc/*/copyright；源码获取及再分发义务须在正式发布前随具体镜像核对。工作台源码的 MIT 许可不替代这些许可。Compose 独立引用 [MySQL](https://hub.docker.com/_/mysql) 和 [Gitea rootless](https://docs.gitea.com/installation/install-with-docker-rootless/) 的上游镜像，不将它们打包进工作台。直连模型使用标准 HTTP 接口，不分发模型、凭据或第三方 SDK。

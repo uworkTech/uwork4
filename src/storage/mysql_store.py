@@ -109,7 +109,20 @@ def commit(cursor, request):
 def main():
     request = json.load(sys.stdin)
     with connect() as db, db.cursor() as cur:
-        if request['mode']=='check':
+        if request['mode']=='initialize':
+            # Only a completely empty database can be initialized. A partial
+            # migration or a site database must never be treated as a fresh one.
+            cur.execute('SHOW TABLES')
+            existing = {row[0] for row in cur.fetchall()}
+            if not existing:
+                migrate(cur, request['folder'])
+            elif not {'uw_meta', 'project_local_dispatches', 'project_agent_versions'} <= existing:
+                raise ValueError('incompatible database')
+            result = dict(ready=True)
+        elif request['mode']=='revision':
+            cur.execute("SELECT revision FROM uw_meta WHERE singleton=1")
+            result, = cur.fetchone()
+        elif request['mode']=='check':
             cur.execute("SELECT revision FROM uw_meta WHERE singleton=1")
             if not cur.fetchone():
                 raise ValueError('missing metadata')

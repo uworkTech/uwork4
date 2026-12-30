@@ -3,18 +3,21 @@ const $=s=>document.querySelector(s)
 const data={revision:'local'},dialog=$('dialog')
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const noteLink=(file,label)=>'<a class="link" href="#knowledge/'+encodeURIComponent(file)+'">'+escapeText(label)+'</a>'
-const heading=title=>'<div class="heading"><h1>'+title+`</h1><small>${ui("本地工作区")}</small></div>`
+const selfHosted=document.body.dataset.hosted==='true'
+const heading=title=>'<div class="heading"><h1>'+title+`</h1><small>${selfHosted?"uwork4 · MySQL":ui("本地工作区")}</small></div>`
 let page
 function showLocal(){
  const [tab,sub]=location.hash.slice(1).split('/')
- page=['setup','agents','arch','knowledge','observations'].includes(tab)?tab:'inbox'
+ page=selfHosted&&tab==='connections'?'connections':['setup','agents','arch','knowledge','observations'].includes(tab)?tab:'inbox'
  const active=page==='arch'?'#arch/'+sub:'#'+page
  for(const link of document.querySelectorAll('nav a')){
   if(link.hash===active)link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  }
  const view=$('#view')
- if(page==='setup'){
+ if(page==='connections'){
+  showConnections(view)
+ }else if(page==='setup'){
   showBootstrap(view)
  }else if(page==='observations'){
   view.innerHTML=heading(ui("运行观测"))+`<section id="observations">${ui("读取回执…")}</section>`

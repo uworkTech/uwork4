@@ -21,30 +21,8 @@ export function receipt(run,profile){
   sessions:[...new Set(sessions)]}
 }
 
-// Each client owns a session. Never replay a mutation on a transport error.
-export function loopforgeApi(origin,credentials,send=fetch){
- const url=new URL(origin)
- if(url.origin!==origin||!['https:','http:'].includes(url.protocol))throw Error('LoopForge 根地址无效')
- let cookie
- async function request(path,body,method){
-  const res=await send(origin+'/api/'+path,{method,redirect:'error',signal:AbortSignal.timeout(30000),
-   headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},
-   body:body===undefined?undefined:JSON.stringify(body)})
-  if(res.status===401)cookie=null
-  if(!res.ok)throw Object.assign(Error('LoopForge 请求失败 HTTP '+res.status),{status:res.status})
-  return res
- }
- return async function api(path,body,method=body?'PUT':'GET',binary=false){
-  if(!cookie){
-   const login=await request('auth/password',credentials(),'POST')
-   cookie=login.headers.get('set-cookie')?.split(';')[0]
-   if(!cookie)throw Error('LoopForge 登录未返回会话')
-  }
-  const response=await request(path,body,method)
-  if(binary)return Buffer.from(await response.arrayBuffer())
-  return path.includes('/artifacts/')?response.text():response.json()
- }
-}
+import {loopforgeApi} from '../config/loopforge-api.mjs'
+export {loopforgeApi}
 
 const runId=id=>typeof id==='string'&&/^run-\d+$/.test(id)
 const bound=(snapshot,{workflowId,projectId,sandboxProfileId})=>snapshot?.id===workflowId&&
@@ -66,11 +44,18 @@ export async function submitRun(api,{projectId,workflowId},input){
 export function loopforge(config){
  const {origin,projectId,workflowId,sandboxProfileId,credentialsFile,nodeId='verify'}=config
  const url=new URL(origin)
- if(url.origin!==origin||url.protocol!=='https:'&&!(url.protocol==='http:'&&url.hostname==='127.0.0.1')||
+ if(url.origin!==origin||url.protocol!=='https:'&&!(url.protocol==='http:'&&(url.hostname==='127.0.0.1'||origin===process.env.UWORK_LOOPFORGE_ORIGIN))||
     ![projectId,workflowId,sandboxProfileId,nodeId].every(key)||typeof credentialsFile!=='string'||!isAbsolute(credentialsFile))
   throw Error('请检查 LoopForge 根地址、工作流、沙箱和凭据文件路径')
  const api=loopforgeApi(origin,()=>{
-  try{return JSON.parse(readFileSync(credentialsFile,'utf8'))}
+  try{
+   const value=JSON.parse(readFileSync(credentialsFile,'utf8'))
+   if(config.profile==='saved'){
+    if(value.origin!==origin||value.name!==config.account)throw Error('LoopForge binding changed')
+    return {name:value.name,password:value.password}
+   }
+   return value
+  }
   catch{throw Error('无法读取 LoopForge 凭据')}
  })
  async function start(task,beforeSend){

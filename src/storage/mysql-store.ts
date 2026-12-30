@@ -86,5 +86,12 @@ export function mysqlStore(credentials:string){
     tail=task.then(()=>{},()=>{})
     return task
   }
-  return {project,load,serve}
+  function refresh(){
+    if(mysql({mode:'revision'})!==revision)load()
+  }
+  return {project,load,serve,flush,refresh}
+}
+
+export function initializeStore(credentials:string,folder:string){
+  return runBridge({mode:'initialize',folder},credentials)
 }

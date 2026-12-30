@@ -1,0 +1,15 @@
+# Optional overlay. Use only with a new project and a dedicated, empty
+# external MySQL database. The base Compose file still initializes the local
+# workspace password. No bundled database or Git server is started.
+services:
+  mysql:
+    profiles: [bundled]
+  gitea:
+    profiles: [bundled]
+  workbench:
+    depends_on: !override
+      setup: {condition: service_completed_successfully}
+    volumes:
+      - ${UWORK_EXTERNAL_DIR:?absolute configuration directory}/mysql.json:/data/mysql.json:ro
+      - ${UWORK_EXTERNAL_DIR}/ca.crt:/data/ca.crt:ro
+      - ${UWORK_EXTERNAL_DIR}/workbench.json:/data/workbench.json:ro

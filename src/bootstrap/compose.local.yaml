@@ -1,0 +1,30 @@
+name: uwork4
+services:
+  workbench:
+    image: oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18
+    working_dir: /app
+    entrypoint: ["bun", "local.ts"]
+    user: "${UWORK_UID:-1000}:${UWORK_GID:-1000}"
+    environment:
+      UWORK_MODE: "${UWORK_MODE-local}"
+      UWORK_CONTAINER: "1"
+      UWORK_DATA: /data
+      PORT: "${PORT:-18175}"
+      HOME: /tmp
+    ports:
+      - "127.0.0.1:${PORT:-18175}:${PORT:-18175}"
+    volumes:
+      - .:/app:ro
+      - ${UWORK_DATA:-${HOME}/.uwork4}:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if(!(await fetch('http://127.0.0.1:'+process.env.PORT+'/health')).ok)process.exit(1)"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 4s

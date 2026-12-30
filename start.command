@@ -37,7 +37,7 @@ if [ -z "$engine" ] && command -v docker >/dev/null; then
 fi
 if [ "${engine#unix://}" != "$engine" ] && docker compose version >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   export UWORK_UID="$(id -u)" UWORK_GID="$(id -g)"
-  docker compose -f compose.yaml up -d --force-recreate --wait --wait-timeout 90
+  docker compose --project-directory "$PWD" -f src/bootstrap/compose.local.yaml up -d --force-recreate --wait --wait-timeout 90
   show_url
   exit
 fi
