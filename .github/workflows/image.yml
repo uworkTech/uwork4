@@ -2,6 +2,7 @@ name: Self-hosted image
 on:
   workflow_dispatch:
   push:
+    branches: ['release/**']
     tags: ['v*.*.*']
 permissions:
   contents: read
@@ -14,6 +15,7 @@ env:
 jobs:
   verify:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - runner: ubuntu-24.04
@@ -40,7 +42,7 @@ jobs:
           docker compose up -d --wait --wait-timeout 180
           node tests/stack-smoke.mjs --resume --verified
       - name: Push tested platform
-        if: github.event_name == 'push' && github.repository == 'uworkTech/uwork4'
+        if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'uworkTech/uwork4'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -56,7 +58,7 @@ jobs:
         run: docker compose down -v
   publish:
     needs: verify
-    if: github.event_name == 'push' && github.repository == 'uworkTech/uwork4'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'uworkTech/uwork4'
     runs-on: ubuntu-24.04
     permissions:
       packages: write

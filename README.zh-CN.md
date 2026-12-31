@@ -8,7 +8,7 @@
 
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![支持平台](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
-[![正式版](https://img.shields.io/badge/release-1.2.0-087961)](https://github.com/uworkTech/uwork4/releases/tag/v1.2.0)
+[![正式版](https://img.shields.io/badge/release-1.3.0-087961)](https://github.com/uworkTech/uwork4/releases/tag/v1.3.0)
 [![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
 
 **换助手，不换项目。** [从 Claude Code 切换到其他工具](#declaude)，不用重写工单里的需求、设计和验收标准。
@@ -19,11 +19,11 @@
 
 ## 快速开始
 
-**1.3.0 自托管预览**：在源码目录运行 `sh ops/start.sh`，用一份 Compose 启动工作台、MySQL 和 Gitea，自动生成管理员口令。模型直连和已有 LoopForge 可独立设置。参见 [Docker 部署与恢复](docs/HOSTING.md)。
+**自托管**：在源码目录运行 `sh ops/start.sh`，或在镜像公开后下载[独立 Compose 文件](https://github.com/uworkTech/uwork4/releases/download/v1.3.0/compose.yaml)，运行 `docker compose up -d --wait` 启动工作台、MySQL 和 Gitea，自动生成管理员口令。模型直连和已有 LoopForge 可独立设置。参见 [Docker 部署与恢复](docs/HOSTING.md)。
 
-**接入已有 Git 项目**：解压 [1.2.0 源码包](https://github.com/uworkTech/uwork4/releases/tag/v1.2.0)，在解压目录运行一次 `./start.command install`。进入你的 Git 项目，先用 `uwork4 inspect --markdown` 预览，确认后依次执行 `uwork4 init`、`uwork4 doctor` 和 `uwork4 start`。打开[项目接入页](http://127.0.0.1:18175/#setup)核对首单。详见 [Agent 接入说明](docs/setup.md)。
+**接入已有 Git 项目**：解压 [1.3.0 源码包](https://github.com/uworkTech/uwork4/releases/tag/v1.3.0)，在解压目录运行一次 `./start.command install`。进入你的 Git 项目，先用 `uwork4 inspect --markdown` 预览，确认后依次执行 `uwork4 init`、`uwork4 doctor` 和 `uwork4 start`。打开[项目接入页](http://127.0.0.1:18175/#setup)核对首单。详见 [Agent 接入说明](docs/setup.md)。
 
-**从 1.0 升级**：先停止旧服务、备份工作区，再将 1.2.0 解压到新目录，沿用原数据目录。1.0 启动器没有升级命令。
+**从 1.0 升级**：先停止旧服务、备份工作区，再将 1.3.0 解压到新目录，沿用原数据目录。1.0 启动器没有升级命令。
 
 **只想试用？** 无需安装命令行工具。macOS 双击 **start.command**；Linux 在解压目录运行：
 

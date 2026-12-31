@@ -1,6 +1,6 @@
 # Release notes
 
-## 1.3.0 · Self-hosting (unreleased)
+## 1.3.0 · Self-hosting — 2026-12-31
 
 - Run the authenticated workbench, MySQL and rootless Gitea with one Compose file.
 - Configure a direct Chat Completions endpoint for drafting or verify an existing LoopForge workflow independently.
