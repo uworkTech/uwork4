@@ -14,7 +14,11 @@ test('release pages keep language, launch commands, local links and screenshots 
  const commands=md=>[...md.matchAll(/```sh\n([\s\S]+?)```/g)].map(m=>m[1])
  const en=read('README.md'),cn=read('README.zh-CN.md')
  const guide=read('docs/GUIDE.md'),zh=read('docs/GUIDE.zh-CN.md')
- assert.deepEqual(commands(en),['./start.command\n','bun run test\nbun start\n'])
+ const version=JSON.parse(read('package.json')).version
+ const image='docker.io/uworktech/uwork4:'+version
+ const hosted='UWORK_IMAGE='+image+' docker compose up -d --wait\ndocker compose exec workbench cat /data/admin-password\n'
+ assert.deepEqual(commands(en),[hosted,'./start.command\n','bun run test\nbun start\n'])
+ assert.ok(read('compose.yaml').includes('${UWORK_IMAGE:-'+image+'}'))
  assert.deepEqual(commands(en),commands(cn))
  assert.deepEqual(commands(guide),commands(zh))
  for(const s of [en,guide])assert.doesNotMatch(s.replace('[简体中文]',''),han)
@@ -24,8 +28,8 @@ test('release pages keep language, launch commands, local links and screenshots 
  assert.match(en,/\[Quick start\]\(#quick-start\)/)
  assert.match(en,/^## Quick start$/m)
  assert.match(cn,/^## 快速开始$/m)
- const version=JSON.parse(read('package.json')).version
  for(const [text,lang] of [[en,'en'],[cn,'zh-CN']]){
+  assert.ok(text.includes('https://hub.docker.com/r/uworktech/uwork4'))
   assert.ok(text.includes(version.replaceAll('-','--')))
   assert.ok(text.includes('](docs/assets/workbench-'+lang+'.png)'))
   assert.ok(text.includes('](LICENSE)'))
