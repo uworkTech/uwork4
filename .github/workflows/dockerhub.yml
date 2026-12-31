@@ -1,0 +1,66 @@
+name: Mirror release to Docker Hub
+on:
+  workflow_call:
+    secrets:
+      DOCKERHUB_TOKEN:
+        required: true
+  # Retry the current release without rebuilding or moving the Git tag.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: dockerhub-uwork4
+jobs:
+  mirror:
+    if: github.repository == 'uworkTech/uwork4' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE: ghcr.io/uworktech/uwork4
+      TARGET: docker.io/uworktech/uwork4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check release and resolve the public GHCR index
+        shell: bash
+        run: |
+          if ! command -v skopeo; then
+            sudo apt-get update -qq
+            sudo apt-get install -y skopeo
+          fi
+          version=$(jq -er .version package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_TYPE" != tag || "$GITHUB_REF_NAME" == "v$version" ]]
+          skopeo inspect --raw "docker://$SOURCE:$version" > "$RUNNER_TEMP/index.json"
+          jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | sort == ["amd64","arm64"]' "$RUNNER_TEMP/index.json"
+          digest=$(skopeo manifest-digest "$RUNNER_TEMP/index.json")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+          echo "$SOURCE:$version -> $digest"
+      - name: Copy both platforms without rebuilding
+        shell: bash
+        env:
+          HUB_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          auth="$RUNNER_TEMP/hub-auth.json"
+          trap 'rm -f "$auth"' EXIT
+          printf '%s' "$HUB_TOKEN" | skopeo login --authfile "$auth" --username "$HUB_USER" --password-stdin docker.io
+          unset HUB_TOKEN
+          copy() {
+            skopeo copy --retry-times 3 --all --preserve-digests --dest-authfile "$auth" \
+              "docker://$SOURCE@$DIGEST" "docker://$TARGET:$1"
+            skopeo inspect --no-creds --raw "docker://$TARGET:$1" > "$RUNNER_TEMP/check.json"
+            cmp "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/check.json"
+          }
+          copy "$VERSION"
+          # A retry of an older version must not roll back latest.
+          skopeo inspect --raw "docker://$SOURCE:latest" > "$RUNNER_TEMP/latest.json"
+          if cmp -s "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/latest.json"; then
+            copy latest
+          fi
+      - name: Pull and verify every platform anonymously
+        run: |
+          skopeo copy --src-no-creds --retry-times 3 --all --preserve-digests \
+            "docker://$TARGET:$VERSION" "dir:$RUNNER_TEMP/anonymous"
+          cmp "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/anonymous/manifest.json"
