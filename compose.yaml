@@ -1,5 +1,5 @@
 name: uwork4-stack
-x-image: &image "${UWORK_IMAGE:-ghcr.io/uworktech/uwork4:1.3.0}"
+x-image: &image "${UWORK_IMAGE:-docker.io/uworktech/uwork4:1.3.0}"
 services:
   setup:
     image: *image

@@ -5,7 +5,7 @@ umask 077
 cd "$(dirname "$0")/.."
 project="${COMPOSE_PROJECT_NAME:-uwork4-stack}"
 case "$project" in ''|*[!a-z0-9_-]*) exit 2;; esac
-image="${UWORK_IMAGE:-ghcr.io/uworktech/uwork4:1.3.0}"
+image="${UWORK_IMAGE:-docker.io/uworktech/uwork4:1.3.0}"
 volumes="workspace mysql-init mysql-data git-data git-config binding"
 case "${1:-}" in
  backup)

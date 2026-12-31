@@ -15,7 +15,12 @@ export UWORK_IMAGE=uwork4:1.3.0-local
 docker build -t "$UWORK_IMAGE" .
 ```
 
-正式镜像可用后只需下载该版本的 compose.yaml，在文件所在目录执行：
+**免构建**：在空目录下载 [1.3.0 的 compose.yaml](https://github.com/uworkTech/uwork4/releases/download/v1.3.0/compose.yaml)。已发布的 1.3.0 文件默认使用 GHCR，当前 main 默认使用 [Docker Hub](https://hub.docker.com/r/uworktech/uwork4)。两处提供相同的 Linux AMD64、ARM64 镜像，MySQL 和 Gitea 仍使用各自的上游镜像。可在同目录的 `.env` 添加以下一行来固定来源（二选一）；若之前导出了 `UWORK_IMAGE`，先执行 `unset UWORK_IMAGE`。升级时同步更新版本号。
+
+- Docker Hub：`UWORK_IMAGE=docker.io/uworktech/uwork4:1.3.0`
+- GHCR：`UWORK_IMAGE=ghcr.io/uworktech/uwork4:1.3.0`
+
+在 Compose 文件所在目录执行：
 
 ```sh
 docker compose up -d --wait
@@ -85,7 +90,7 @@ docker compose up -d --wait
 
 ## English
 
-Use a recent Docker Compose with Linux containers. Run `sh ops/start.sh` from the checkout to build and start in one step. Alternatively export `UWORK_IMAGE=uwork4:1.3.0-local`, then run `docker build -t "$UWORK_IMAGE" .`. Keep that variable set. Once the tagged image is published, the versioned compose.yaml alone is sufficient. Run `docker compose up -d --wait`. The one-shot setup exits after creating private credentials and database TLS material.
+Use a recent Docker Compose with Linux containers. Run `sh ops/start.sh` from the checkout to build and start in one step. Alternatively export `UWORK_IMAGE=uwork4:1.3.0-local`, then run `docker build -t "$UWORK_IMAGE" .`. Keep that variable set. For prebuilt images, download [compose.yaml](https://github.com/uworkTech/uwork4/releases/download/v1.3.0/compose.yaml) into an empty directory. The 1.3.0 asset defaults to GHCR; main defaults to [Docker Hub](https://hub.docker.com/r/uworktech/uwork4). Both host the same Linux AMD64 and ARM64 images. Unset any shell override and set either `UWORK_IMAGE=docker.io/uworktech/uwork4:1.3.0` or `UWORK_IMAGE=ghcr.io/uworktech/uwork4:1.3.0` in the adjacent `.env`. Update the pin when upgrading. Run `docker compose up -d --wait`. The one-shot setup exits after creating private credentials and database TLS material.
 
 Sign in to http://127.0.0.1:18175 with the password from `docker compose exec workbench cat /data/admin-password`. Gitea is at http://localhost:13000, username uwork; retrieve its initial password with `docker compose exec gitea cat /var/lib/gitea/initial-password` and change it. Set PORT and GITEA_PORT to avoid conflicts. This is a loopback-only single-admin installation. Use SSH tunnels for remote access, not public ports. The old SQLite launcher remains separate. MySQL stores workspace records, while Gitea uses its own SQLite database.
 

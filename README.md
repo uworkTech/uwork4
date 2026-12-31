@@ -9,6 +9,7 @@ A local workbench for software projects. Turn a request into a versioned design,
 [![MIT license](https://img.shields.io/badge/license-MIT-204bdf)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20%7C%20Linux-x64%20%7C%20ARM64-344054)
 [![Release](https://img.shields.io/badge/release-1.3.0-087961)](https://github.com/uworkTech/uwork4/releases/tag/v1.3.0)
+[![Docker Hub](https://img.shields.io/badge/Docker_Hub-uworktech%2Fuwork4-086dd7)](https://hub.docker.com/r/uworktech/uwork4)
 [![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
 
 **Switch agents. Keep your project.** [Move on from Claude Code](#declaude) without rewriting your brief, design or acceptance criteria.
@@ -19,7 +20,14 @@ A local workbench for software projects. Turn a request into a versioned design,
 
 ## Quick start
 
-**Self-hosting**: run `sh ops/start.sh` from the source archive, or use the [standalone Compose file](https://github.com/uworkTech/uwork4/releases/download/v1.3.0/compose.yaml) with `docker compose up -d --wait` once the image is publicly available. One Compose file starts the workbench, MySQL and Gitea with generated credentials. Direct models and existing LoopForge workflows are optional. See [Docker installation and recovery](docs/HOSTING.md).
+**Docker self-hosting**: download [compose.yaml](https://github.com/uworkTech/uwork4/releases/download/v1.3.0/compose.yaml) into an empty directory. Start the workbench from [Docker Hub](https://hub.docker.com/r/uworktech/uwork4) with MySQL and Gitea:
+
+```sh
+UWORK_IMAGE=docker.io/uworktech/uwork4:1.3.0 docker compose up -d --wait
+docker compose exec workbench cat /data/admin-password
+```
+
+Use the password from the second command to sign in at [127.0.0.1:18175](http://127.0.0.1:18175/). Both AMD64 and ARM64 images are also available on GHCR. Models and LoopForge are optional. See [Docker installation and recovery](docs/HOSTING.md).
 
 **Connect an existing Git project:** Extract the [1.3.0 archive](https://github.com/uworkTech/uwork4/releases/tag/v1.3.0) and run `./start.command install` once in the extracted folder. In your project's Git checkout, preview with `uwork4 inspect --markdown`, then run `uwork4 init`, `uwork4 doctor` and `uwork4 start`. Review the first order in [Setup](http://127.0.0.1:18175/#setup). See the [Agent setup guide](docs/setup.md) for options.
 

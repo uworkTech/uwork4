@@ -48,7 +48,7 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           test "$GITHUB_REF_NAME" = "v$version"
-          grep -Fq "ghcr.io/uworktech/uwork4:$version}" compose.yaml
+          grep -Fq "docker.io/uworktech/uwork4:$version}" compose.yaml
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           ref="$IMAGE:$GITHUB_RUN_ID-${{ matrix.arch }}"
           docker tag "$UWORK_IMAGE" "$ref"
